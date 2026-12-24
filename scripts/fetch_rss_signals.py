@@ -56,6 +56,14 @@ def kw_match(text_lower: str, kw: str) -> bool:
     return kw_l in text_lower
 
 
+def is_noise(title: str, url: str, cfg_heat: dict) -> tuple:
+    txt = norm_text(f"{title} {url}")
+    for bad in cfg_heat.get("noise_exclude_patterns", []):
+        if bad.lower() in txt:
+            return True, f"noise:{bad}"
+    return False, ""
+
+
 def is_ai_relevant(title: str, url: str, vertical_ai: bool, cfg_heat: dict) -> tuple:
     txt = norm_text(f"{title} {url}")
     for bad in cfg_heat.get("non_ai_exclude_patterns", []):
@@ -199,6 +207,10 @@ def fetch_one_rss(feed: dict, proxy: str, hours: int, cfg_heat: dict, scope: str
                 continue
             if not title or not link:
                 continue
+            noisy, nreason = is_noise(title, link, cfg_heat)
+            if noisy:
+                filtered_out += 1
+                continue
             ok, reason = (True, "tech_scope") if scope == "tech" else is_ai_relevant(title, link, vertical_ai, cfg_heat)
             if not ok:
                 filtered_out += 1
@@ -265,7 +277,31 @@ def same_event(ev: dict, item: dict, item_ents: set, item_toks: set) -> bool:
     return False
 
 
-def calc_mass_heat(ev: dict, cfg_heat: dict) -> dict:
+def detect_leaders(blob_text: str, cfg_leaders: dict) -> tuple:
+    txt = norm_text(blob_text)
+    matched = []
+    seen_ids = set()
+    for ldr in (cfg_leaders.get("leaders") or []):
+        lid = ldr.get("id")
+        if lid in seen_ids:
+            continue
+        if any(kw_match(txt, a) for a in (ldr.get("aliases") or [])):
+            seen_ids.add(lid)
+            matched.append({
+                "id": lid,
+                "name_zh": ldr.get("name_zh", ""),
+                "name_en": ldr.get("name_en", ""),
+                "org": ldr.get("org", ""),
+                "tier": ldr.get("tier", "A"),
+                "region": ldr.get("region", "global"),
+            })
+    is_action = bool(matched) and any(
+        kw_match(txt, ak) for ak in (cfg_leaders.get("action_keywords") or [])
+    )
+    return matched, is_action
+
+
+def calc_mass_heat(ev: dict, cfg_heat: dict, cfg_leaders: dict = None) -> dict:
     heat_model = cfg_heat.get("heat_model") or {}
     half_life = float(heat_model.get("half_life_hours", 24))
 
@@ -328,7 +364,23 @@ def calc_mass_heat(ev: dict, cfg_heat: dict) -> dict:
     if any(p.lower() in blob for p in niche_cfg.get("patterns", [])):
         access_pts = max(2, access_pts - int(niche_cfg.get("points", 10)))
 
-    total = max(0, min(100, ip_pts + hook_pts + resonance_pts + access_pts))
+    # 5. Tech-leader focus boost (v7.0): household-name quotes / keynotes / launches
+    matched_leaders, leader_action = ([], False)
+    if cfg_leaders:
+        matched_leaders, leader_action = detect_leaders(blob, cfg_leaders)
+    lb = cfg_heat.get("leader_boost") or {}
+    leader_bonus = 0
+    if matched_leaders:
+        top_tier = "S" if any(l.get("tier") == "S" for l in matched_leaders) else "A"
+        leader_bonus += int(lb.get("tier_S_bonus", 14) if top_tier == "S" else lb.get("tier_A_bonus", 9))
+        if leader_action:
+            leader_bonus += int(lb.get("action_statement_bonus", 6))
+            if "大佬发言/活动" not in matched_tags:
+                matched_tags.insert(0, "大佬发言/活动")
+        elif "大佬动态" not in matched_tags:
+            matched_tags.insert(0, "大佬动态")
+
+    total = max(0, min(100, ip_pts + hook_pts + resonance_pts + access_pts + leader_bonus))
     return {
         "hot_score": total,
         "ip_pts": ip_pts,
@@ -337,6 +389,9 @@ def calc_mass_heat(ev: dict, cfg_heat: dict) -> dict:
         "hook_tags": matched_tags,
         "resonance_pts": resonance_pts,
         "access_pts": access_pts,
+        "leader_bonus": leader_bonus,
+        "leaders": matched_leaders,
+        "leader_action": leader_action,
         "participant_count": len(part_best),
         "participants": sorted(part_best.keys()),
         "decay_sum": round(raw_decay_sum, 2),
@@ -347,7 +402,7 @@ def calc_mass_heat(ev: dict, cfg_heat: dict) -> dict:
     }
 
 
-def cluster_events(items: list, cfg_heat: dict) -> list:
+def cluster_events(items: list, cfg_heat: dict, cfg_leaders: dict = None) -> list:
     events = []
     # Prefer overseas official / higher-signal items first as cluster anchors
     priority = {"overseas_official": 0, "overseas_media": 1, "overseas_community": 2, "domestic_en_bridge": 3, "domestic_clue_only": 4}
@@ -382,7 +437,7 @@ def cluster_events(items: list, cfg_heat: dict) -> list:
 
     out = []
     for ev in events:
-        heat = calc_mass_heat(ev, cfg_heat)
+        heat = calc_mass_heat(ev, cfg_heat, cfg_leaders)
         # Prefer Chinese title for readability if available, else primary English title
         zh_titles = [x["title"] for x in ev["items"] if re.search(r"[\u4e00-\u9fff]", x["title"])]
         display_title = zh_titles[0] if zh_titles else ev["primary_title"]
@@ -390,6 +445,8 @@ def cluster_events(items: list, cfg_heat: dict) -> list:
         ov_urls = [x["url"] for x in ev["items"] if x.get("track", "").startswith("overseas_")]
         best_url = ov_urls[0] if ov_urls else ev["primary_url"]
         ev_id = hashlib.sha256((best_url or display_title).lower().encode("utf-8")).hexdigest()[:12]
+        leaders = heat.pop("leaders", [])
+        leader_action = heat.pop("leader_action", False)
         out.append({
             "event_id": ev_id,
             "title": display_title,
@@ -410,6 +467,8 @@ def cluster_events(items: list, cfg_heat: dict) -> list:
             ],
             "has_overseas_primary": bool(ov_urls),
             "entities": [{"id": e["id"], "label": e["label"], "tier": e["tier"]} for e in ev["entities"]],
+            "leaders": leaders,
+            "leader_action": leader_action,
             "heat": heat,
         })
     out.sort(key=lambda e: (-e["heat"]["hot_score"], -e["heat"]["participant_count"], e["heat"]["freshest_hours"]))
@@ -422,6 +481,8 @@ def main() -> None:
     ap.add_argument("--scope", choices=["tech", "ai"], default="tech", help="范围：tech=泛科技全赛道（默认），ai=纯AI")
     ap.add_argument("--sources", default="", help="自定义 sources.json 路径")
     ap.add_argument("--heat-config", default="", help="自定义 heat_config.json 路径")
+    ap.add_argument("--leaders-config", default="", help="自定义 tech_leaders.json 路径")
+    ap.add_argument("--leaders-only", action="store_true", help="仅保留命中科技大佬追踪池的事件")
     ap.add_argument("--proxy", default="", help="可选 HTTP 代理（海外源使用，国内直连）")
     ap.add_argument("--out", default="raw_signals.json", help="输出 JSON 路径")
     args = ap.parse_args()
@@ -429,8 +490,10 @@ def main() -> None:
     script_dir = os.path.dirname(os.path.abspath(__file__))
     src_path = args.sources or os.path.join(script_dir, "..", "assets", "sources.json")
     heat_path = args.heat_config or os.path.join(script_dir, "..", "assets", "heat_config.json")
-    cfg = json.load(open(src_path, encoding="utf-8"))
-    cfg_heat = json.load(open(heat_path, encoding="utf-8"))
+    leaders_path = args.leaders_config or os.path.join(script_dir, "..", "assets", "tech_leaders.json")
+    cfg = json.load(open(src_path, encoding="utf-8-sig"))
+    cfg_heat = json.load(open(heat_path, encoding="utf-8-sig"))
+    cfg_leaders = json.load(open(leaders_path, encoding="utf-8-sig")) if os.path.exists(leaders_path) else {"leaders": [], "action_keywords": []}
 
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     since_ts = int((now_utc - datetime.timedelta(hours=args.hours)).timestamp())
@@ -442,10 +505,18 @@ def main() -> None:
     hn_raw, gh_rising, gh_evergreen, rss_raw, errors = [], [], [], [], []
     rss_filtered = 0
 
+    hn_queries_all = list(cfg.get("hn_queries", ["LLM", "Claude", "OpenAI"]))
+    if args.scope == "tech" or args.leaders_only:
+        for lq in cfg.get("leader_hn_queries", []):
+            if lq not in hn_queries_all:
+                hn_queries_all.append(lq)
+    if args.leaders_only:
+        hn_queries_all = list(cfg.get("leader_hn_queries", hn_queries_all))
+
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
         hn_futs = [
             ex.submit(fetch_hn_query, ov_opener, q, since_ts, int(cfg.get("hn_min_points", 15)))
-            for q in cfg.get("hn_queries", ["LLM", "Claude", "OpenAI"])
+            for q in hn_queries_all
         ]
         rss_futs = [
             ex.submit(fetch_one_rss, feed, args.proxy, args.hours, cfg_heat, args.scope)
@@ -490,6 +561,10 @@ def main() -> None:
         if h["oid"] in hn_seen:
             continue
         hn_seen.add(h["oid"])
+        noisy, _ = is_noise(h["title"], h["url"], cfg_heat)
+        if noisy:
+            hn_filtered += 1
+            continue
         ok, reason = (True, "tech_scope") if args.scope == "tech" else is_ai_relevant(h["title"], h["url"], False, cfg_heat)
         if not ok:
             hn_filtered += 1
@@ -500,10 +575,13 @@ def main() -> None:
 
     # Build AIHOT-style event hot board (exclude evergreen GitHub repos from daily hot board!)
     pool_for_events = hn_items + rss_raw + gh_rising
-    events = cluster_events(pool_for_events, cfg_heat)
+    events = cluster_events(pool_for_events, cfg_heat, cfg_leaders)
+    if args.leaders_only:
+        events = [e for e in events if e.get("leaders")]
+    leader_events_cnt = sum(1 for e in events if e.get("leaders"))
 
     payload = {
-        "schema_version": "2.0",
+        "schema_version": "3.0",
         "fetched_at": now_utc.isoformat(),
         "window_hours": args.hours,
         "counts": {
@@ -514,9 +592,10 @@ def main() -> None:
             "github_rising": len(gh_rising),
             "github_evergreen": len(gh_evergreen),
             "events_clustered": len(events),
+            "leader_events": leader_events_cnt,
         },
         "errors": errors,
-        "note": "仅保留 AI 相关线索（已拦截非 AI 噪音）；国内媒体仅作线索反查外网原帖；热度分 = 自带流量IP盘(30) + 利益/争议钩子(25) + AIHOT跨源共鸣×24h半衰(25) + 破圈易懂度(20)。",
+        "note": "v7.0：新增 20 位顶流科技大佬发言与活动加权追踪；热度分 = 自带流量IP盘(30) + 利益/争议钩子(25) + AIHOT跨源共鸣×24h半衰(25) + 破圈易懂度(20) + 大佬动态加权（封顶100）。",
         "events": events,
         "hn": hn_items,
         "rss": rss_raw,
@@ -527,9 +606,9 @@ def main() -> None:
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
-    print(f"[fetch_rss_signals v2.0] 完成 -> {args.out}")
-    print(f"  AI保留: HN={len(hn_items)}(滤除非AI {hn_filtered}) ｜ RSS={len(rss_raw)}(滤除非AI {rss_filtered}) ｜ 新锐GitHub={len(gh_rising)} ｜ 常青老仓={len(gh_evergreen)}")
-    print(f"  AIHOT事件聚类: {len(events)} 个独立热点事件 ｜ 错误源: {len(errors)}")
+    print(f"[fetch_rss_signals v3.0 / radar v7.0] 完成 -> {args.out}")
+    print(f"  保留线索: HN={len(hn_items)}(滤除 {hn_filtered}) ｜ RSS={len(rss_raw)}(滤除 {rss_filtered}) ｜ 新锐GitHub={len(gh_rising)} ｜ 常青老仓={len(gh_evergreen)}")
+    print(f"  事件聚类: {len(events)} 个独立热点（其中科技大佬动态 {leader_events_cnt} 条）｜ 错误源: {len(errors)}")
     for err in errors:
         print(f"  [WARN] {err}")
 

@@ -45,6 +45,24 @@ def is_x_item(it: dict) -> bool:
     return ch == "X" or "x.com/" in u or "twitter.com/" in u
 
 
+def is_leader_item(it: dict) -> bool:
+    if it.get("leader") or it.get("leaders"):
+        return True
+    blob = f"{it.get('title','')} {it.get('tag','')} {it.get('why','')}"
+    return any(n in blob for n in ("马斯克", "奥尔特曼", "黄仁勋", "雷军", "梁文锋", "扎克伯格", "库克", "皮查伊", "纳德拉", "哈萨比斯", "阿莫代伊", "杨立昆", "比尔·盖茨", "贝索斯", "王兴兴", "余承东", "李彦宏", "马化腾", "周鸿祎", "冯骥", "Elon Musk", "Sam Altman", "Jensen Huang"))
+
+
+def leader_badge(it: dict) -> str:
+    if not is_leader_item(it):
+        return ""
+    raw = it.get("leader") or ""
+    if not raw and isinstance(it.get("leaders"), list) and it["leaders"]:
+        first = it["leaders"][0]
+        raw = first.get("name_zh") if isinstance(first, dict) else str(first)
+    label = f"大佬 · {raw}" if raw else "大佬动态"
+    return f'<span class="ch ch-ldr">{html.escape(label, quote=True)}</span>'
+
+
 def channel_badge(it: dict, compact: bool = False) -> str:
     ch = (it.get("channel") or "").strip()
     if not ch:
@@ -150,6 +168,7 @@ def render_html(data: dict) -> str:
         it["rank"] = i
         it["tier"] = tier_of(int(it["hot"]))
         it["_is_x"] = is_x_item(it)
+        it["_is_ldr"] = is_leader_item(it)
 
     title = data.get("title", "今日全科技爆款选题 Top 12")
     date_txt = datetime.datetime.now().strftime("%Y.%m.%d")
@@ -176,7 +195,7 @@ def render_html(data: dict) -> str:
     # ── TOP 1 焦点 ──
     h1 = items[0]
     hero = f'''
-    <section class="spot" id="hero-1" data-tier="{h1['tier']}" data-x="{'1' if h1['_is_x'] else '0'}">
+    <section class="spot" id="hero-1" data-tier="{h1['tier']}" data-x="{'1' if h1['_is_x'] else '0'}" data-ldr="{'1' if h1['_is_ldr'] else '0'}">
       <div class="spot-score">
         <span class="spot-kicker">今日首选 #01</span>
         <div class="spot-num">{h1["hot"]}</div>
@@ -185,6 +204,7 @@ def render_html(data: dict) -> str:
       <div class="spot-body">
         <div class="meta-line">
           {channel_badge(h1)}
+          {leader_badge(h1)}
           <span class="tag-ic">{icon(h1.get("icon","zap"), 13)} {e(h1.get("tag",""))}</span>
           <span class="dot">·</span>
           <span>{e(h1.get("metric_tag",""))}</span>
@@ -203,7 +223,7 @@ def render_html(data: dict) -> str:
     pod = []
     for it in items[1:4]:
         pod.append(f'''
-        <article class="top3-item" data-tier="{it['tier']}" data-x="{'1' if it['_is_x'] else '0'}" onclick="jumpTo({it['rank']})">
+        <article class="top3-item" data-tier="{it['tier']}" data-x="{'1' if it['_is_x'] else '0'}" data-ldr="{'1' if it['_is_ldr'] else '0'}" onclick="jumpTo({it['rank']})">
           <div class="t3-head">
             <span class="t3-rk">#{it["rank"]:02d}</span>
             {channel_badge(it, compact=True)}
@@ -276,7 +296,7 @@ def render_html(data: dict) -> str:
     for it in items:
         is_top = it["rank"] <= 4
         rows.append(f'''
-        <article class="row-item {'is-top' if is_top else ''}" id="top-{it['rank']}" data-tier="{it['tier']}" data-x="{'1' if it['_is_x'] else '0'}">
+        <article class="row-item {'is-top' if is_top else ''}" id="top-{it['rank']}" data-tier="{it['tier']}" data-x="{'1' if it['_is_x'] else '0'}" data-ldr="{'1' if it['_is_ldr'] else '0'}">
           <div class="ri-left">
             <div class="ri-score {'red' if is_top else ''}">{it["hot"]}</div>
             <div class="ri-sub">#{it["rank"]:02d} · 值 {it["worth"]}</div>
@@ -284,6 +304,7 @@ def render_html(data: dict) -> str:
           <div class="ri-body">
             <div class="meta-line">
               {channel_badge(it)}
+              {leader_badge(it)}
               <span class="tag-ic">{icon(it.get("icon","zap"), 12)} {e(it.get("tag",""))}</span>
               <span class="dot">·</span>
               <span>{e(it.get("metric_tag",""))}</span>
@@ -303,6 +324,7 @@ def render_html(data: dict) -> str:
         </article>''')
 
     x_cnt = sum(1 for x in items if x["_is_x"])
+    ldr_cnt = sum(1 for x in items if x["_is_ldr"])
     t1 = sum(1 for x in items if x["tier"] == "T1")
     t2 = sum(1 for x in items if x["tier"] == "T2")
     arch = f'<a class="lnk lnk-sub" href="{e(data["archive_link"])}">原始线索库 {icon("arrow", 12)}</a>' if data.get("archive_link") else ""
@@ -337,6 +359,7 @@ h1{{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.15}}
 .ch-hn{{background:#FFFFFF;color:#3F3F46;border:1px solid #D4D4D8}}
 .ch-dot-hn{{width:6px;height:6px;background:#EA580C;display:inline-block;border-radius:1px}}
 .ch-src{{background:#F4F4F5;color:#27272A;border:1px solid #E4E4E7}}
+.ch-ldr{{background:#FEF2F2;color:#DC2626;border:1px solid #FECACA}}
 
 .sec-hd{{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 12px;gap:12px;flex-wrap:wrap}}
 .sec-hd h2{{font-size:13px;font-weight:700;letter-spacing:.06em;color:#71717A}}
@@ -430,6 +453,7 @@ footer{{margin-top:26px;display:flex;justify-content:space-between;align-items:c
     <nav class="tabs" aria-label="筛选">
       <button class="fbtn on" data-f="ALL">全部 {len(items)}</button>
       <button class="fbtn" data-f="X">{icon("x_logo", 12)} 只看 X 热帖 ({x_cnt})</button>
+      <button class="fbtn" data-f="LDR">{icon("message", 12)} 大佬动态 ({ldr_cnt})</button>
       <button class="fbtn" data-f="T1">超爆 ≥95 ({t1})</button>
       <button class="fbtn" data-f="T2">大热 88–94 ({t2})</button>
     </nav>
@@ -437,7 +461,7 @@ footer{{margin-top:26px;display:flex;justify-content:space-between;align-items:c
 
   <div class="ch-strip">
     <span>渠道占比：<b>{e(ch_summary)}</b></span>
-    <span><span class="ch ch-x ch-sm">{icon("x_logo", 9)}</span> 占 <b>{x_cnt}/{len(items)}（{round(x_cnt*100/len(items))}%）</b> · 12/12 深链已验 HTTP 200</span>
+    <span><span class="ch ch-x ch-sm">{icon("x_logo", 9)}</span> 占 <b>{x_cnt}/{len(items)}（{round(x_cnt*100/len(items))}%）</b>{" · 达标 ≥40%" if x_cnt * 100 >= len(items) * 40 else " · 低于40%目标，建议补充X原帖"} · 大佬动态 <b>{ldr_cnt}</b></span>
   </div>
 
   <div class="sec-hd"><h2>今天优先写这 4 条</h2><span class="note">严格按热度排序 · 泛科技全赛道 · 全部近 48h</span></div>
@@ -455,7 +479,7 @@ footer{{margin-top:26px;display:flex;justify-content:space-between;align-items:c
   <section class="rows">{"".join(rows)}</section>
 
   <footer>
-    <span>科技博主纯白极简选题台 v6.1 · 零渐变 · 零 Emoji · 渠道来源 Badge 清晰标识</span>
+    <span>科技博主纯白极简选题台 v7.0 · 科技大佬加权 · 3h 主动感知 + 飞书推送 · 零渐变零 Emoji</span>
     {arch}
   </footer>
 </div>
@@ -465,7 +489,7 @@ document.querySelectorAll('.fbtn').forEach(btn => {{
     document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('on'));
     btn.classList.add('on');
     const f = btn.dataset.f;
-    const match = el => f === 'ALL' || (f === 'X' ? el.dataset.x === '1' : el.dataset.tier === f);
+    const match = el => f === 'ALL' || (f === 'X' ? el.dataset.x === '1' : (f === 'LDR' ? el.dataset.ldr === '1' : el.dataset.tier === f));
     document.querySelectorAll('.row-item').forEach(c => {{ c.style.display = match(c) ? '' : 'none'; }});
     document.querySelectorAll('.top3-item, #hero-1').forEach(c => {{ c.style.opacity = match(c) ? '1' : '0.28'; }});
   }});

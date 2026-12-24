@@ -28,6 +28,15 @@
     "阔直板", "智能手机 soc", "手机销量", "easter egg", "windows nt 4.0", "mciavi32",
     "diné weaving", "navajo", "avoid being fingerprinted", "comment history", "pbs station"
   ],
+  "noise_exclude_patterns": [
+    "内测版下载", "正式版下载", "固件越狱", "二手鱼", "闲鱼", "9.9元", "优惠券", "补贴价",
+    "好价", "凑单", "白菜价", "步行街", "开箱晒单", "壁纸合集", "驱动更新", "补丁更新"
+  ],
+  "x_quota": {
+    "min_x_posts_in_top12": 5,
+    "min_x_share_pct": 40,
+    "target_range": "5-7 / 12"
+  },
   "ip_gravity_tiers": {
     "S": {
       "score": 30,
@@ -120,5 +129,12 @@
     "extended_window_hours": 72,
     "half_life_hours": 24,
     "min_participants_for_corroborated": 2
+  },
+  "leader_boost": {
+    "tier_S_bonus": 14,
+    "tier_A_bonus": 9,
+    "action_statement_bonus": 6,
+    "watch_min_heat_general": 72,
+    "watch_min_heat_leader": 62
   }
 }

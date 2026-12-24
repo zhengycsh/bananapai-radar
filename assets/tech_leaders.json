@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "description": "面向 80% 普通大众耳熟能详的全球与中国科技大佬追踪池（仅收录大众认知度极高的顶流人物，拒绝小众开发者圈内名人）",
+  "action_keywords": [
+    "says", "said", "warns", "warned", "announces", "announced", "launches", "launch",
+    "reveals", "claims", "predicts", "posts", "tweet", "interview", "keynote", "podcast",
+    "speech", "summit", "testifies", "blasts", "slams", "debates", "responds", "calls for",
+    "发言", "表态", "喊话", "专访", "演讲", "发布会", "直播", "回应", "炮轰", "官宣",
+    "现身", "出席", "谈到", "预测", "警告", "表示", "直言", "称", "揭秘", "亮相", "对话", "圆桌"
+  ],
+  "leaders": [
+    { "id": "elon_musk", "name_zh": "马斯克", "name_en": "Elon Musk", "org": "Tesla / SpaceX / xAI", "tier": "S", "region": "global", "x_handle": "elonmusk", "aliases": ["elon musk", "musk", "马斯克", "@elonmusk"] },
+    { "id": "sam_altman", "name_zh": "奥尔特曼", "name_en": "Sam Altman", "org": "OpenAI", "tier": "S", "region": "global", "x_handle": "sama", "aliases": ["sam altman", "altman", "奥尔特曼", "山姆·奥尔特曼", "@sama"] },
+    { "id": "jensen_huang", "name_zh": "黄仁勋", "name_en": "Jensen Huang", "org": "NVIDIA", "tier": "S", "region": "global", "x_handle": "", "aliases": ["jensen huang", "jensen", "黄仁勋", "老黄"] },
+    { "id": "lei_jun", "name_zh": "雷军", "name_en": "Lei Jun", "org": "小米 Xiaomi", "tier": "S", "region": "china", "x_handle": "leijun", "aliases": ["lei jun", "雷军", "小米汽车"] },
+    { "id": "liang_wenfeng", "name_zh": "梁文锋", "name_en": "Liang Wenfeng", "org": "DeepSeek", "tier": "S", "region": "china", "x_handle": "", "aliases": ["liang wenfeng", "梁文锋", "deepseek founder"] },
+    { "id": "mark_zuckerberg", "name_zh": "扎克伯格", "name_en": "Mark Zuckerberg", "org": "Meta", "tier": "S", "region": "global", "x_handle": "finkd", "aliases": ["zuckerberg", "mark zuckerberg", "扎克伯格", "小扎"] },
+    { "id": "tim_cook", "name_zh": "库克", "name_en": "Tim Cook", "org": "Apple", "tier": "S", "region": "global", "x_handle": "tim_cook", "aliases": ["tim cook", "库克", "@tim_cook"] },
+    { "id": "sundar_pichai", "name_zh": "皮查伊", "name_en": "Sundar Pichai", "org": "Google", "tier": "A", "region": "global", "x_handle": "sundarpichai", "aliases": ["sundar pichai", "pichai", "皮查伊", "@sundarpichai"] },
+    { "id": "satya_nadella", "name_zh": "纳德拉", "name_en": "Satya Nadella", "org": "Microsoft", "tier": "A", "region": "global", "x_handle": "satyanadella", "aliases": ["satya nadella", "nadella", "纳德拉", "@satyanadella"] },
+    { "id": "demis_hassabis", "name_zh": "哈萨比斯", "name_en": "Demis Hassabis", "org": "Google DeepMind", "tier": "A", "region": "global", "x_handle": "demishassabis", "aliases": ["demis hassabis", "hassabis", "哈萨比斯", "@demishassabis"] },
+    { "id": "dario_amodei", "name_zh": "阿莫代伊", "name_en": "Dario Amodei", "org": "Anthropic", "tier": "A", "region": "global", "x_handle": "DarioAmodei", "aliases": ["dario amodei", "dario", "阿莫代伊", "anthropic ceo"] },
+    { "id": "yann_lecun", "name_zh": "杨立昆", "name_en": "Yann LeCun", "org": "AI 科学界", "tier": "A", "region": "global", "x_handle": "ylecun", "aliases": ["yann lecun", "lecun", "杨立昆", "@ylecun"] },
+    { "id": "bill_gates", "name_zh": "比尔·盖茨", "name_en": "Bill Gates", "org": "Microsoft 创始人", "tier": "A", "region": "global", "x_handle": "BillGates", "aliases": ["bill gates", "比尔·盖茨", "比尔盖茨", "@billgates"] },
+    { "id": "jeff_bezos", "name_zh": "贝索斯", "name_en": "Jeff Bezos", "org": "Amazon / Blue Origin", "tier": "A", "region": "global", "x_handle": "JeffBezos", "aliases": ["jeff bezos", "bezos", "贝索斯", "@jeffbezos"] },
+    { "id": "wang_xingxing", "name_zh": "王兴兴", "name_en": "Wang Xingxing", "org": "宇树科技 Unitree", "tier": "A", "region": "china", "x_handle": "", "aliases": ["wang xingxing", "王兴兴", "宇树", "unitree"] },
+    { "id": "yu_chengdong", "name_zh": "余承东", "name_en": "Richard Yu", "org": "华为 Huawei", "tier": "A", "region": "china", "x_handle": "", "aliases": ["yu chengdong", "余承东", "大嘴"] },
+    { "id": "robin_li", "name_zh": "李彦宏", "name_en": "Robin Li", "org": "百度 Baidu", "tier": "A", "region": "china", "x_handle": "", "aliases": ["robin li", "李彦宏"] },
+    { "id": "pony_ma", "name_zh": "马化腾", "name_en": "Pony Ma", "org": "腾讯 Tencent", "tier": "A", "region": "china", "x_handle": "", "aliases": ["pony ma", "马化腾"] },
+    { "id": "zhou_hongyi", "name_zh": "周鸿祎", "name_en": "Zhou Hongyi", "org": "360", "tier": "A", "region": "china", "x_handle": "", "aliases": ["周鸿祎", "zhou hongyi"] },
+    { "id": "feng_ji", "name_zh": "冯骥", "name_en": "Feng Ji", "org": "游戏科学", "tier": "A", "region": "china", "x_handle": "", "aliases": ["冯骥", "游戏科学", "黑神话"] }
+  ]
+}

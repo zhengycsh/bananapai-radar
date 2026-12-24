@@ -3,8 +3,12 @@ __pycache__/
 *.pyo
 .DS_Store
 Thumbs.db
+state/
 state.json
 raw_signals.json
 radar_report.html
 radar_report.md
 topics.jsonl
+watch_out/
+*.local.json
+.env

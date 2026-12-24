@@ -1,64 +1,64 @@
 # bananapai-radar
 
-> **面向 80% 普通大众的泛科技爆款选题雷达 Skill（Skill ID: `ai-daily-topic-radar` · v6.0 · MIT · 零第三方 Python 依赖）**
+> **面向 80% 普通大众的泛科技爆款选题雷达 Skill（v7.0 · 科技大佬追踪 + 每 3 小时主动感知 + 飞书默认推送 · MIT）**
+>
+> **严守 48h 新鲜度 · 宁缺毋滥（17 个海内外权威信源，零低质水文聚合榜）· 强制 X 原帖占比 ≥40%（目标 5–7/12 条）· 20 位顶流科技大佬发言/活动加权 · 首次使用主动询问接入飞书。**
 
-一个专门给 **公众号 / 短视频 / 小红书科技与 AI 博主** 用的每日选题雷达。不堆 80 条杂乱资讯墙，也不被程序员圈内自嗨帖带偏——**一屏只留最能破圈的 Top 12**。
+---
 
-## 核心亮点
+## v7.0 重磅升级
 
-- **「80% 大众 1 秒懂」一票否决铁闸**：普通上班族、大学生、父母刷到标题不用查术语，3 秒内就想点开。自动淘汰冷门框架发版、路由名、分词器、协议条文与圈内小众瓜。
-- **泛科技全赛道（`--scope tech`，默认）**：AI 大模型、机器人、自动驾驶、手机汽车、游戏、航天火箭、医疗科研同台按真实热度降序排列（也可传 `--scope ai` 切回纯 AI）。
-- **严格近 `48h` 新鲜度红线**：踢除旧闻与上线已久的长尾限免老活动。
-- **必含真实 X（Twitter）破圈原帖（`≥4` 条）**：保留真实 `x.com/.../status/...` 原帖直链与备用报道/HN 讨论链，带清晰渠道来源 Badge（黑底 `𝕏 原帖` / `HN` / 媒体）。
-- **深链 HTTP 200 校验**：严禁空域名首页或未验证死链。
-- **纯白极简 `#FFFFFF` Top 12 决策台 HTML**：`render_decision_board.py` 零外部 CDN、零渐变、零 Emoji、全矢量 SVG 图标，内置「热度 × 好写程度」防重叠四象限图与一键复制选题包。
+- **科技大佬活动与发言加权追踪**（`assets/tech_leaders.json`）：覆盖马斯克、奥尔特曼、黄仁勋、雷军、梁文锋、扎克伯格、库克、皮查伊、纳德拉、哈萨比斯、阿莫代伊、杨立昆、王兴兴、余承东、冯骥等 20 位大众耳熟能详的顶流人物。命中**发言/专访/演讲/发布会/直播/表态**自动提权，并在网页看板提供独立的 **`大佬动态`** 筛选标签。
+- **每 3 小时主动巡检 + 严格去重**（`scripts/watch_radar.py`）：支持 `--once`（适配 Windows 计划任务 / Linux Crontab / GitHub Actions）与 `--loop --interval-hours 3` 常驻模式；通过 `state/seen_events.json`（7 天滚动窗口）保证只推送**新出现的达标热点**（普通 `≥72` / 大佬 `≥62`）。
+- **默认飞书主动推送 + 首次使用引导**（`scripts/setup_feishu.py` + `scripts/notify_feishu.py`）：首次运行自动询问是否接入飞书自定义机器人 Webhook（支持 HMAC-SHA256 签名校验），以结构化飞书交互卡片直达群聊；所有凭据保存在 `.gitignore` 的本地 `state/config.json`，零密钥泄露。
 
 ## 目录结构
 
 ```text
-ai-daily-topic-radar/
-├── SKILL.md                          # Agent Skills 主入口与 v6.0 铁律
-├── manifest.json                     # WorkBuddy / SkillHub 兼容清单
-├── ATTRIBUTION.md                    # 架构借鉴与开源致谢
-├── LICENSE                           # MIT License
+bananapai-radar/
+├── SKILL.md                          # 总控规范（含首次使用询问飞书规则）
+├── manifest.json                     # Agent Skills / WorkBuddy 兼容清单 (v7.0.0)
 ├── assets/
-│   ├── sources.json                  # 13 个实测 HTTP 200 双轨信源配置
-│   ├── heat_config.json              # 可自定义热度权重、IP 盘与过滤词表
-│   ├── candidates.example.json       # 三道硬闸精修候选示例
-│   ├── extras.example.json           # 补充福利/X 爆火结构示例
-│   ├── top12.example.json            # 纯白 Top 12 决策台输入示例
-│   └── topics.schema.json            # 下游写作 Skill 标准 JSONL 契约
+│   ├── tech_leaders.json             # 20 位全球/中国科技大佬追踪池与活动关键词
+│   ├── sources.json                  # 17 个海内外权威信源（9海外+1英文中国+7国内权威）+ HN 大佬专属查询
+│   ├── heat_config.json              # 热度模型 + 大佬发言/活动加权参数
+│   ├── top12.example.json            # 纯白决策台示范数据
+│   └── ...
 ├── references/
-│   ├── three-gate-rubric.md          # 三道准入硬闸与 A/B/C/D 路由
-│   ├── scoring-and-title.md          # 热度公式、四段式标题与禁词表
-│   └── platform-boundaries.md        # 平台边界与无外网诚实兜底
+│   ├── auto-watch-guide.md           # 30 秒飞书建机器人 + 3 种 3h 定时部署指南
+│   ├── scoring-and-title.md          # 大众热度打分与标题规则
+│   ├── three-gate-rubric.md          # 三道准入闸
+│   └── platform-boundaries.md        # 平台边界与合规说明
 └── scripts/
-    ├── fetch_rss_signals.py          # 并发双轨拉取 + 事件聚类（零依赖）
-    ├── radar_gate.py                 # 三闸筛选 + 增量去重 + 原始雷达库（零依赖）
-    └── render_decision_board.py      # 纯白极简 #FFFFFF Top 12 决策台（零依赖）
+    ├── fetch_rss_signals.py          # 双轨采集 + 大佬动态识别加权 + 事件聚类
+    ├── watch_radar.py                # 每 3 小时主动巡检 + 去重 + 触发推送
+    ├── setup_feishu.py               # 首次使用飞书引导向导（交互 / 非交互）
+    ├── notify_feishu.py              # 飞书自定义机器人交互卡片推送（支持签名）
+    ├── radar_gate.py                 # 候选池过闸与格式化
+    └── render_decision_board.py      # 纯白极简 #FFFFFF Top 12 决策台 HTML 生成器
 ```
 
-## 快速上手（零第三方依赖，Python 3.9+）
+## 快速开始
 
 ```bash
-# 1. 拉取近 48h 泛科技全赛道公开线索（海外源可选 --proxy）
-python scripts/fetch_rss_signals.py --hours 48 --scope tech --out raw_signals.json
+# 1. 首次使用配置飞书主动感知（或加 --skip 仅本地看板）
+python scripts/setup_feishu.py
 
-# 2. 生成原始聚类库 & 增量去重报告
-python scripts/radar_gate.py --auto-from-signals raw_signals.json --outdir ./radar_out
+# 2. 抓取近 48h 泛科技 + 科技大佬最新动态
+python scripts/fetch_rss_signals.py --hours 48 --scope tech --out raw_signals.json [--proxy http://127.0.0.1:7897]
 
-# 3. 用示例数据直接体验纯白极简 Top 12 决策台 HTML
+# 3. 预览 3h 主动巡检与飞书交互卡片（不真实发消息）
+python scripts/watch_radar.py --once --dry-run [--proxy http://127.0.0.1:7897]
+
+# 4. 查看 Windows / Cron / GitHub Actions 每 3 小时定时部署命令
+python scripts/watch_radar.py --print-schedule
+
+# 5. 生成纯白极简 Top 12 决策台 HTML
 python scripts/render_decision_board.py assets/top12.example.json --out ./radar_out/decision_board.html
 ```
 
-## 配合 Agent 使用
+## 安全与协议
 
-将本目录软链/复制到你的 Agent Skills 目录（如 Antigravity / Claude Code / Codex / WorkBuddy），直接对话：
-
-> 用 `ai-daily-topic-radar` 帮我跑一份今天近 48 小时的泛科技大众爆款 Top 12 选题，必含至少 4 条真实 X 破圈原帖并校验深链，输出纯白极简决策台 HTML。
-
-## 适用边界
-
-- 仅做**公开线索聚合、结构化筛选、热度评估与可视化排版**，不绕过登录墙、验证码或反爬限制。
-- 国内科技媒体仅作线索源，重要事实与海外事件优先附带一手官方页/外媒/X 原帖深链。
-- 涉及 X 原帖或外媒链接时，受限网络环境请配合本机代理或优先点击备用讨论链。
+- 所有脚本核心功能基于 **Python 3.9+ 标准库（零第三方依赖）**。
+- `state/` 目录已加入 `.gitignore`，飞书 Webhook、签名 Secret 与去重状态绝不提交到仓库。
+- **MIT License** · Copyright (c) 2026 zhengycsh。
