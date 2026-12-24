@@ -1,17 +1,35 @@
 # 每 3 小时主动感知 + 飞书默认推送配置指南（`auto-watch-guide.md`）
 
-## 一、 30 秒创建飞书自定义机器人 Webhook
+## 一、 两种飞书接入方式（任选其一，凭据仅存本地 `state/config.json`）
 
-1. 打开飞书，进入你用来接收热点推送的群聊（可单独建一个「科技热点雷达」单人群）。
-2. 点击群右上角 **设置** → **群机器人** → **添加机器人** → 选择 **自定义机器人**。
-3. 填写名称（如 `科技爆款雷达`），安全设置建议勾选 **签名校验**（复制生成的 Secret；若选自定义关键词则填 `热点`）。
-4. 复制生成的 **Webhook 地址**（形如 `https://open.feishu.cn/open-apis/bot/v2/hook/...`）。
-5. 回到终端运行首次引导脚本（所有凭据只保存在本地已 `.gitignore` 的 `state/config.json` 中，绝不会上传 GitHub）：
+### 方式 A · 群自定义机器人 Webhook（最简，30 秒）
 
-```bash
-python scripts/setup_feishu.py
-# 或非交互直接配置：
-python scripts/setup_feishu.py --enable --webhook "https://open.feishu.cn/open-apis/bot/v2/hook/你的ID" --secret "你的Secret" --test
+1. 打开飞书，进入接收热点的群聊（可新建单人群「科技热点雷达」）。
+2. 右上角 **设置** → **群机器人** → **添加机器人** → **自定义机器人**。
+3. 安全设置建议勾选 **签名校验**（复制 Secret），复制 Webhook 地址后运行：
+   `python scripts/setup_feishu.py --enable --webhook "https://open.feishu.cn/open-apis/bot/v2/hook/你的ID" --secret "你的Secret" --test`
+
+### 方式 B · 飞书开放平台自建应用机器人（支持单聊直推 + 群聊）
+
+1. 在飞书开放平台创建自建应用并启用「机器人」能力，开通 `im:message` 与 `im:message:send_as_bot` 权限并发布版本。
+2. 如需自动发现群聊 `chat_id`，额外勾选 `im:chat:readonly` 后运行 `python scripts/notify_feishu.py --list-chats`。
+3. 写入本地 gitignored `state/config.json`（或通过环境变量 `FEISHU_APP_ID` / `FEISHU_APP_SECRET` / `FEISHU_RECEIVE_ID` / `FEISHU_RECEIVE_ID_TYPE` 注入）：
+
+```json
+{
+  "first_run_prompted": true,
+  "watch_interval_hours": 3,
+  "min_heat_general": 72,
+  "min_heat_leader": 62,
+  "feishu": {
+    "enabled": true,
+    "mode": "app",
+    "app_id": "cli_xxxxxxxx",
+    "app_secret": "xxxxxxxx",
+    "receive_id_type": "open_id",
+    "receive_id": "ou_xxxxxxxx"
+  }
+}
 ```
 
 若暂时不想接飞书，运行 `python scripts/setup_feishu.py --skip` 即可安静使用本地 HTML 看板，后续随时可重新启用。

@@ -162,13 +162,13 @@ def run_once(args: argparse.Namespace) -> int:
         print("[WATCH] 无新增达标热点，保持静默不打扰。")
         return 0
 
-    webhook, secret, enabled = notify_feishu.resolve_feishu_creds(cfg_path)
+    target = notify_feishu.resolve_feishu_target(cfg_path)
     card = notify_feishu.build_interactive_card(top_push)
     card_path = out_dir / "latest_feishu_card.json"
     card_path.write_text(json.dumps(card, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    if args.dry_run or not enabled:
-        mode = "DRY-RUN" if args.dry_run else "LOCAL-ONLY（未接飞书）"
+    if args.dry_run or not target.get("enabled"):
+        mode = "DRY-RUN" if args.dry_run else "LOCAL-ONLY（未接飞书或缺少 receive_id）"
         print(f"[PUSH:{mode}] 已生成飞书交互卡片预览 -> {card_path}")
         if args.dry_run:
             # Mark seen only if explicitly requested during dry-run
@@ -182,8 +182,8 @@ def run_once(args: argparse.Namespace) -> int:
                 prune_and_save_seen(seen_path, seen)
         return 0
 
-    res = notify_feishu.send_feishu_card(webhook, card, sign_secret=secret, dry_run=False)
-    print(f"[PUSH:FEISHU] ok={res.get('ok')} resp={res.get('response')}")
+    res = notify_feishu.send_by_config(target, card, dry_run=False)
+    print(f"[PUSH:FEISHU:{res.get('mode')}] ok={res.get('ok')} resp={res.get('response')}")
     if res.get("ok"):
         for ev in top_push:
             if ev.get("event_id"):
