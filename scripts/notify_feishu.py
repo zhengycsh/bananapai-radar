@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""notify_feishu.py — 零依赖飞书高颜值简报/决策卡片引擎（v2.0 · column_set 杂志排版）
+"""notify_feishu.py — v3.0 零依赖飞书卡片 Schema 2.0 极简纯白引擎
 
-支持：
-- mode="webhook"（群自定义机器人，可选 HMAC-SHA256 签名）
-- mode="app"（飞书开放平台自建应用机器人，支持 open_id / chat_id）
-- 三套高颜值排版模板：radar（科技热点简报）/ decision（待你拍板选择题）/ notify（任务进度通知）
-- 严禁使用丑陋的裸反引号或满屏全宽按钮；统一使用 column_set + <font> 色彩层级 + 行内直链
+审美铁律（严禁彩虹杂色/粉蓝浅底抬头）：
+- 纯白 header（template="default"）+ 墨黑主字 + 唯一绯红强调（red）+ 冷灰辅字（grey）
+- 强制每张卡片在标题右侧 text_tag_list 与副标题清晰标出【来源 / 项目 / 触发方式】
+  （例如：「来源：反重力 · bananapai-radar · 每 3 小时自动巡检」「来源：反重力 · Skill 制作 · 待你拍板」）
+- 三套 Schema 2.0 模板：radar（科技热点简报）/ decision（待你决定选择卡）/ notify（任务进度回执）
 """
 
 from __future__ import annotations
@@ -184,6 +184,18 @@ def _clean_title(title: str, max_len: int = 58) -> str:
     return t
 
 
+def _tag(text: str, color: str = "neutral") -> dict:
+    return {"tag": "text_tag", "text": {"tag": "plain_text", "content": text}, "color": color}
+
+
+def _origin_banner(origin: str, trigger: str, ts: str) -> dict:
+    return {
+        "tag": "markdown",
+        "text_size": "notation",
+        "content": f"<font color='grey'>来源：</font>**{origin}**<font color='grey'>　｜　触发：{trigger}　｜　{ts}</font>",
+    }
+
+
 def _meta_markup(ev: dict) -> str:
     heat = ev.get("heat") or {}
     parts: List[str] = []
@@ -195,39 +207,25 @@ def _meta_markup(ev: dict) -> str:
     srcs = [_friendly_source(s) for s in (heat.get("participants") or [])[:2]]
     if srcs:
         parts.append(f"<font color='grey'>{' / '.join(srcs)}</font>")
-    tags = [t for t in (heat.get("hook_tags") or []) if "大佬" not in t][:2]
+    tags = [t for t in (heat.get("hook_tags") or []) if "大佬" not in t][:1]
     if tags:
         parts.append(f"<font color='grey'>{tags[0]}</font>")
     return "  ·  ".join(parts) or "<font color='grey'>科技热点</font>"
 
 
-def _score_col(score: int, label: str = "", primary: bool = False) -> dict:
-    color = "red" if primary or score >= 80 else "wathet"
-    text = f"<font color='{color}'><b>{score}</b></font>\n<font color='grey'>{label}</font>" if label else f"<font color='{color}'><b>{score}</b></font>"
-    return {
-        "tag": "column",
-        "width": "weighted",
-        "weight": 1,
-        "vertical_align": "center",
-        "elements": [{"tag": "markdown", "content": text, "text_align": "center"}],
-    }
-
-
-def _kpi_block(items: List[Tuple[str, str, str]]) -> dict:
+def _stat_strip(items: List[Tuple[str, str, bool]]) -> dict:
     cols = []
-    for label, val, color in items:
+    for label, val, accent in items:
+        num_txt = f"<font color='red'>**{val}**</font>" if accent else f"**{val}**"
         cols.append({
             "tag": "column",
             "width": "weighted",
             "weight": 1,
-            "background_style": "grey",
-            "padding": "8px 10px 8px 10px",
+            "vertical_align": "center",
+            "padding": "6px 8px 6px 8px",
             "elements": [
-                {
-                    "tag": "markdown",
-                    "content": f"<font color='{color}'><b>{val}</b></font>\n<font color='grey'>{label}</font>",
-                    "text_align": "center",
-                }
+                {"tag": "markdown", "content": num_txt, "text_size": "heading-1", "text_align": "center"},
+                {"tag": "markdown", "content": f"<font color='grey'>{label}</font>", "text_size": "notation", "text_align": "center"},
             ],
         })
     return {
@@ -238,49 +236,81 @@ def _kpi_block(items: List[Tuple[str, str, str]]) -> dict:
     }
 
 
+def _card_shell(
+    title: str,
+    subtitle: str,
+    tags: List[dict],
+    elements: List[dict],
+) -> dict:
+    return {
+        "msg_type": "interactive",
+        "card": {
+            "schema": "2.0",
+            "config": {"wide_screen_mode": True, "update_multi": True},
+            "header": {
+                "template": "default",
+                "title": {"tag": "plain_text", "content": title},
+                "subtitle": {"tag": "plain_text", "content": subtitle},
+                "text_tag_list": tags[:3],
+            },
+            "body": {
+                "vertical_spacing": "medium",
+                "padding": "12px 16px 16px 16px",
+                "elements": elements,
+            },
+        },
+    }
+
+
 def build_interactive_card(
     events: List[dict],
     title: str = "",
     subtitle: str = "",
     pool_count: int = 0,
     source_count: int = 17,
+    origin: str = "bananapai-radar v7.0",
+    trigger: str = "每 3 小时自动巡检",
 ) -> dict:
     now_str = datetime.datetime.now().strftime("%m-%d %H:%M")
-    # Prioritize mass-appeal events & tech leaders cleanly at top
     ordered = sorted(
         events,
         key=lambda e: (0 if e.get("leaders") else 1, -int((e.get("heat") or {}).get("hot_score", 0))),
     )[:6]
     leader_cnt = sum(1 for ev in ordered if ev.get("leaders"))
-    header_title = title or "今日科技爆款简报"
-    header_sub = subtitle or f"{now_str} 主动巡检 · 权威源去重推送"
+
+    header_title = title or "科技爆款热点简报"
+    header_sub = subtitle or f"近 48h 权威信源去重 · 按大众传播热度排序"
+    header_tags = [_tag(origin, "neutral"), _tag(trigger, "neutral")]
+    if leader_cnt:
+        header_tags = [_tag(f"含大佬 {leader_cnt}", "red"), _tag(trigger, "neutral")]
 
     elements: List[dict] = [
-        _kpi_block([
-            ("本次新增", f"{len(ordered)} 条", "blue"),
-            ("大佬动态", f"{leader_cnt} 条", "red" if leader_cnt else "grey"),
-            ("权威信源", f"{source_count} 家" if not pool_count else f"{pool_count} 池", "grey"),
+        _origin_banner(origin, trigger, now_str),
+        {"tag": "hr"},
+        _stat_strip([
+            ("本次新增", f"{len(ordered)}", False),
+            ("大佬动态", f"{leader_cnt}", leader_cnt > 0),
+            ("扫描事件池", f"{pool_count or source_count}", False),
         ]),
     ]
 
     if ordered:
-        # Hero #01 spotlight card
         h1 = ordered[0]
         h1_score = int((h1.get("heat") or {}).get("hot_score", 0))
         h1_url = str(h1.get("primary_url") or "")
         h1_title = _clean_title(str(h1.get("title") or ""), 64)
-        h1_md = f"{_meta_markup(h1)}\n**{h1_title}**"
+        hero_right = [
+            {"tag": "markdown", "content": _meta_markup(h1), "text_size": "notation"},
+            {"tag": "markdown", "content": f"**{h1_title}**", "text_size": "heading-3"},
+        ]
         if h1_url.startswith("http"):
-            h1_md += f"\n[打开一手原帖 / 报道 →]({h1_url})"
+            hero_right.append({"tag": "markdown", "content": f"<font color='red'>[打开一手原帖 / 报道 →]({h1_url})</font>", "text_size": "normal"})
 
         elements.append({"tag": "hr"})
-        elements.append({"tag": "markdown", "content": "<font color='red'><b>首选焦点 #01</b></font>"})
         elements.append({
             "tag": "column_set",
             "flex_mode": "none",
-            "background_style": "grey",
-            "padding": "10px 12px 10px 12px",
-            "horizontal_spacing": "small",
+            "horizontal_spacing": "medium",
             "columns": [
                 {
                     "tag": "column",
@@ -288,11 +318,8 @@ def build_interactive_card(
                     "weight": 1,
                     "vertical_align": "center",
                     "elements": [
-                        {
-                            "tag": "markdown",
-                            "content": f"<font color='red'><b>{h1_score}</b></font>\n<font color='grey'>热度</font>",
-                            "text_align": "center",
-                        }
+                        {"tag": "markdown", "content": f"<font color='red'>**{h1_score}**</font>", "text_size": "heading-0", "text_align": "center"},
+                        {"tag": "markdown", "content": "<font color='red'>首选 #01</font>", "text_size": "notation", "text_align": "center"},
                     ],
                 },
                 {
@@ -300,30 +327,44 @@ def build_interactive_card(
                     "width": "weighted",
                     "weight": 5,
                     "vertical_align": "center",
-                    "elements": [{"tag": "markdown", "content": h1_md}],
+                    "elements": hero_right,
                 },
             ],
         })
 
     if len(ordered) > 1:
-        elements.append({"tag": "markdown", "content": "<font color='grey'><b>其余值得盯的新动态</b></font>"})
+        elements.append({"tag": "hr"})
         for idx, ev in enumerate(ordered[1:], start=2):
             score = int((ev.get("heat") or {}).get("hot_score", 0))
             url = str(ev.get("primary_url") or "")
             t = _clean_title(str(ev.get("title") or ""), 54)
-            body_md = f"{_meta_markup(ev)}\n**{t}**" + (f"  [查看 →]({url})" if url.startswith("http") else "")
+            is_ldr = bool(ev.get("leaders"))
+            score_txt = f"<font color='red'>**{score}**</font>" if is_ldr else f"**{score}**"
+            link_tail = f"  [查看 →]({url})" if url.startswith("http") else ""
             elements.append({
                 "tag": "column_set",
                 "flex_mode": "none",
-                "horizontal_spacing": "small",
+                "horizontal_spacing": "medium",
                 "columns": [
-                    _score_col(score, f"#{idx:02d}", primary=bool(ev.get("leaders"))),
+                    {
+                        "tag": "column",
+                        "width": "weighted",
+                        "weight": 1,
+                        "vertical_align": "center",
+                        "elements": [
+                            {"tag": "markdown", "content": score_txt, "text_size": "heading-2", "text_align": "center"},
+                            {"tag": "markdown", "content": f"<font color='grey'>#{idx:02d}</font>", "text_size": "notation", "text_align": "center"},
+                        ],
+                    },
                     {
                         "tag": "column",
                         "width": "weighted",
                         "weight": 5,
                         "vertical_align": "center",
-                        "elements": [{"tag": "markdown", "content": body_md}],
+                        "elements": [
+                            {"tag": "markdown", "content": _meta_markup(ev), "text_size": "notation"},
+                            {"tag": "markdown", "content": f"**{t}**{link_tail}", "text_size": "normal"},
+                        ],
                     },
                 ],
             })
@@ -333,21 +374,11 @@ def build_interactive_card(
     elements.append({"tag": "hr"})
     elements.append({
         "tag": "markdown",
-        "content": "<font color='grey'>直接回复序号（如「写 #01」或「把 #02 做成图卡」），我立刻接手执行。</font>",
+        "text_size": "notation",
+        "content": "<font color='grey'>在对话里直接回我序号（如「写 #01」或「把 #02 做成图卡」）即可开干。</font>",
     })
 
-    return {
-        "msg_type": "interactive",
-        "card": {
-            "config": {"wide_screen_mode": True},
-            "header": {
-                "template": "indigo",
-                "title": {"tag": "plain_text", "content": header_title},
-                "subtitle": {"tag": "plain_text", "content": header_sub},
-            },
-            "elements": elements,
-        },
-    }
+    return _card_shell(header_title, header_sub, header_tags, elements)
 
 
 def build_decision_card(
@@ -355,91 +386,92 @@ def build_decision_card(
     context: str,
     options: List[Dict[str, str]],
     recommended: str = "",
-    subtitle: str = "需要你拍板 · 完成后直接回我选项字母即可",
+    origin: str = "反重力",
+    trigger: str = "任务待拍板",
 ) -> dict:
     now_str = datetime.datetime.now().strftime("%m-%d %H:%M")
     elements: List[dict] = [
-        {"tag": "markdown", "content": f"**背景**：{context}"},
+        _origin_banner(origin, trigger, now_str),
         {"tag": "hr"},
+        {"tag": "markdown", "content": context, "text_size": "normal"},
     ]
     for opt in options:
         key = opt.get("key", "A")
         label = opt.get("title", "")
         desc = opt.get("desc", "")
         is_rec = key == recommended
-        badge = f"<font color='red'><b>[{key} · 推荐]</b></font>" if is_rec else f"<font color='blue'><b>[{key}]</b></font>"
+        badge = f"<font color='red'>**{key}**</font>" if is_rec else f"**{key}**"
+        sub_lbl = "<font color='red'>推荐</font>" if is_rec else "<font color='grey'>选项</font>"
+        elements.append({"tag": "hr"})
         elements.append({
             "tag": "column_set",
             "flex_mode": "none",
-            "background_style": "grey" if is_rec else "default",
-            "padding": "8px 10px 8px 10px",
+            "horizontal_spacing": "medium",
             "columns": [
                 {
                     "tag": "column",
                     "width": "weighted",
                     "weight": 1,
                     "vertical_align": "center",
-                    "elements": [{"tag": "markdown", "content": badge, "text_align": "center"}],
+                    "elements": [
+                        {"tag": "markdown", "content": badge, "text_size": "heading-1", "text_align": "center"},
+                        {"tag": "markdown", "content": sub_lbl, "text_size": "notation", "text_align": "center"},
+                    ],
                 },
                 {
                     "tag": "column",
                     "width": "weighted",
                     "weight": 5,
-                    "elements": [{"tag": "markdown", "content": f"**{label}**\n<font color='grey'>{desc}</font>"}],
+                    "vertical_align": "center",
+                    "elements": [
+                        {"tag": "markdown", "content": f"**{label}**", "text_size": "normal"},
+                        {"tag": "markdown", "content": f"<font color='grey'>{desc}</font>", "text_size": "notation"},
+                    ],
                 },
             ],
         })
     elements.append({"tag": "hr"})
     elements.append({
         "tag": "markdown",
-        "content": f"<font color='grey'>{now_str} · 在对话里直接回复选项（如「选 A」），我立刻继续执行。</font>",
+        "text_size": "notation",
+        "content": "<font color='grey'>在对话里直接回复选项字母（如「选 A」），我立刻按你的决定继续执行。</font>",
     })
-    return {
-        "msg_type": "interactive",
-        "card": {
-            "config": {"wide_screen_mode": True},
-            "header": {
-                "template": "wathet",
-                "title": {"tag": "plain_text", "content": f"待你决定：{title}"},
-                "subtitle": {"tag": "plain_text", "content": subtitle},
-            },
-            "elements": elements,
-        },
-    }
+
+    return _card_shell(
+        title,
+        f"{origin} · {trigger}",
+        [_tag("待你决定", "red"), _tag(origin, "neutral")],
+        elements,
+    )
 
 
 def build_notify_card(
     title: str,
     summary: str,
-    kpis: Optional[List[Tuple[str, str, str]]] = None,
+    kpis: Optional[List[Tuple[str, str, bool]]] = None,
     bullets: Optional[List[str]] = None,
     link_label: str = "",
     link_url: str = "",
-    template: str = "blue",
+    origin: str = "反重力",
+    trigger: str = "完成回执",
 ) -> dict:
     now_str = datetime.datetime.now().strftime("%m-%d %H:%M")
-    elements: List[dict] = []
+    elements: List[dict] = [_origin_banner(origin, trigger, now_str), {"tag": "hr"}]
     if kpis:
-        elements.append(_kpi_block(kpis))
-    if summary:
-        elements.append({"tag": "markdown", "content": summary})
-    if bullets:
+        elements.append(_stat_strip(kpis))
         elements.append({"tag": "hr"})
-        elements.append({"tag": "markdown", "content": "\n".join(f"- {b}" for b in bullets)})
+    if summary:
+        elements.append({"tag": "markdown", "content": summary, "text_size": "normal"})
+    if bullets:
+        elements.append({"tag": "markdown", "content": "\n".join(f"- {b}" for b in bullets), "text_size": "normal"})
     if link_url.startswith("http"):
-        elements.append({"tag": "markdown", "content": f"[{link_label or '查看详情 →'}]({link_url})"})
-    return {
-        "msg_type": "interactive",
-        "card": {
-            "config": {"wide_screen_mode": True},
-            "header": {
-                "template": template,
-                "title": {"tag": "plain_text", "content": title},
-                "subtitle": {"tag": "plain_text", "content": f"{now_str} · 创作者中枢实时回执"},
-            },
-            "elements": elements,
-        },
-    }
+        elements.append({"tag": "markdown", "content": f"<font color='red'>[{link_label or '查看详情 →'}]({link_url})</font>", "text_size": "normal"})
+    return _card_shell(
+        title,
+        f"{origin} · {trigger}",
+        [_tag("通知", "neutral"), _tag(origin, "neutral")],
+        elements,
+    )
 
 
 def send_feishu_card(
@@ -507,15 +539,17 @@ def send_by_config(target: dict, card_payload: dict, proxy: str = "", dry_run: b
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="发送高颜值飞书交互卡片（v2.0 column_set 排版）")
+    ap = argparse.ArgumentParser(description="发送飞书 Schema 2.0 极简纯白交互卡片")
     ap.add_argument("--input", default="", help="包含 events 数组的 JSON 文件")
     ap.add_argument("--config", default="", help="自定义 state/config.json 路径")
-    ap.add_argument("--test", action="store_true", help="发送新版高颜值雷达样卡")
-    ap.add_argument("--decision", default="", help="快速发送待决策卡片 JSON（含 title/context/options/recommended）")
-    ap.add_argument("--notify-title", default="", help="快速发送进度通知卡片标题")
-    ap.add_argument("--notify-body", default="", help="快速发送进度通知正文")
-    ap.add_argument("--list-chats", action="store_true", help="自建应用模式下列出机器人所在群聊 chat_id")
-    ap.add_argument("--dry-run", action="store_true", help="仅打印卡片 JSON")
+    ap.add_argument("--origin", default="bananapai-radar", help="来源说明（例：反重力 · Skill 制作 / 反重力 · 3h 自动巡检）")
+    ap.add_argument("--trigger", default="主动推送", help="触发方式说明（例：每 3 小时自动巡检 / 任务待拍板）")
+    ap.add_argument("--test", action="store_true", help="发送纯白极简 Schema 2.0 雷达样卡")
+    ap.add_argument("--decision", default="", help="发送待决策卡片 JSON")
+    ap.add_argument("--notify-title", default="", help="发送进度通知标题")
+    ap.add_argument("--notify-body", default="", help="发送进度通知正文")
+    ap.add_argument("--list-chats", action="store_true", help="列出自建应用机器人所在群聊")
+    ap.add_argument("--dry-run", action="store_true", help="仅打印 JSON")
     ap.add_argument("--proxy", default="", help="可选代理")
     args = ap.parse_args()
 
@@ -524,7 +558,7 @@ def main() -> int:
 
     if args.list_chats:
         if target.get("mode") != "app" or not target.get("app_id") or not target.get("app_secret"):
-            print("[ERROR] --list-chats 需要配置 mode='app' 且填写 app_id 与 app_secret。")
+            print("[ERROR] --list-chats 需要配置 mode='app'。")
             return 1
         print(json.dumps(list_bot_chats(target["app_id"], target["app_secret"], proxy=args.proxy), ensure_ascii=False, indent=2))
         return 0
@@ -532,10 +566,20 @@ def main() -> int:
     if args.decision:
         d = json.loads(Path(args.decision).read_text(encoding="utf-8-sig"))
         card = build_decision_card(
-            d["title"], d["context"], d["options"], recommended=d.get("recommended", "")
+            d["title"],
+            d["context"],
+            d["options"],
+            recommended=d.get("recommended", ""),
+            origin=d.get("origin") or args.origin,
+            trigger=d.get("trigger") or args.trigger,
         )
     elif args.notify_title:
-        card = build_notify_card(args.notify_title, args.notify_body or "已完成当前阶段任务。")
+        card = build_notify_card(
+            args.notify_title,
+            args.notify_body or "已完成当前阶段任务。",
+            origin=args.origin,
+            trigger=args.trigger,
+        )
     elif args.test:
         events = [
             {
@@ -543,7 +587,7 @@ def main() -> int:
                 "primary_url": "https://www.qbitai.com/",
                 "leaders": [{"name_zh": "马斯克"}],
                 "leader_action": True,
-                "heat": {"hot_score": 92, "hook_tags": ["大佬发言/活动", "未来生活"], "participants": ["qbitai.com", "x.com"]},
+                "heat": {"hot_score": 92, "hook_tags": ["大佬发言/活动"], "participants": ["qbitai.com", "x.com"]},
             },
             {
                 "title": "腾讯开源 Hy4.1 flash，混元系列性价比最高的多模态模型",
@@ -560,11 +604,23 @@ def main() -> int:
                 "heat": {"hot_score": 79, "hook_tags": ["首发/强对比"], "participants": ["hn", "technode.com"]},
             },
         ]
-        card = build_interactive_card(events, title="今日科技爆款简报（新版排版）", pool_count=165, source_count=17)
+        card = build_interactive_card(
+            events,
+            title="今日科技爆款简报",
+            pool_count=165,
+            source_count=17,
+            origin="反重力 · bananapai-radar",
+            trigger="每 3 小时自动巡检",
+        )
     elif args.input:
         data = json.loads(Path(args.input).read_text(encoding="utf-8-sig"))
         events = data.get("new_events") or data.get("events") or []
-        card = build_interactive_card(events[:6], pool_count=int(data.get("total_events") or 0))
+        card = build_interactive_card(
+            events[:6],
+            pool_count=int(data.get("total_events") or 0),
+            origin=args.origin,
+            trigger=args.trigger,
+        )
     else:
         raise SystemExit("请指定 --input / --test / --decision / --notify-title / --list-chats")
 

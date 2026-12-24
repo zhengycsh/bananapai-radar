@@ -170,7 +170,12 @@ def run_once(args: argparse.Namespace) -> int:
         return 0
 
     target = notify_feishu.resolve_feishu_target(cfg_path)
-    card = notify_feishu.build_interactive_card(top_push, pool_count=len(events))
+    card = notify_feishu.build_interactive_card(
+        top_push,
+        pool_count=len(events),
+        origin=args.origin,
+        trigger=f"每 {args.interval_hours:g} 小时自动巡检",
+    )
     card_path = out_dir / "latest_feishu_card.json"
     card_path.write_text(json.dumps(card, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -220,6 +225,7 @@ def main() -> int:
     ap.add_argument("--seen", default="", help="自定义 state/seen_events.json")
     ap.add_argument("--out-dir", default="", help="输出目录（默认 watch_out/）")
     ap.add_argument("--dry-run", action="store_true", help="生成飞书卡片 JSON 但不实际发送")
+    ap.add_argument("--origin", default="bananapai-radar v7.0", help="飞书卡片显示的来源说明（如：反重力 · bananapai-radar）")
     ap.add_argument("--mark-seen-on-dry-run", action="store_true", help="dry-run 时也记录去重状态（仅测试用）")
     ap.add_argument("--no-prompt", action="store_true", help="跳过首次运行交互询问（定时任务必加）")
     ap.add_argument("--print-schedule", action="store_true", help="打印 Windows / Cron / GitHub Actions 3 小时定时配置")
