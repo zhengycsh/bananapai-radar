@@ -194,7 +194,16 @@ def run_once(args: argparse.Namespace) -> int:
                 prune_and_save_seen(seen_path, seen)
         return 0
 
-    res = notify_feishu.send_by_config(target, card, dry_run=False)
+    res = {"ok": False, "response": "not sent"}
+    for attempt in range(2):
+        try:
+            res = notify_feishu.send_by_config(target, card, dry_run=False)
+            if res.get("ok"):
+                break
+        except Exception as exc:
+            res = {"ok": False, "mode": target.get("mode"), "response": str(exc)}
+        if attempt == 0:
+            time.sleep(1.5)
     print(f"[PUSH:FEISHU:{res.get('mode')}] ok={res.get('ok')} resp={res.get('response')}")
     if res.get("ok"):
         for ev in top_push:

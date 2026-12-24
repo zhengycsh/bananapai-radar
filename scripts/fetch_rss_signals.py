@@ -37,10 +37,29 @@ def make_opener(proxy: str = "") -> urllib.request.OpenerDirector:
     return urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
-def fetch_bytes(opener: urllib.request.OpenerDirector, url: str, timeout: int = 12, accept: str = "*/*") -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept})
-    with opener.open(req, timeout=timeout) as resp:
-        return resp.read()
+def fetch_bytes(opener: urllib.request.OpenerDirector, url: str, timeout: int = 12, accept: str = "*/*", retries: int = 2) -> bytes:
+    last_err = None
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept})
+            with opener.open(req, timeout=timeout) as resp:
+                return resp.read()
+        except Exception as exc:
+            last_err = exc
+            if attempt + 1 < retries:
+                import time as _t
+                _t.sleep(0.8 * (attempt + 1))
+    raise last_err  # type: ignore[misc]
+
+
+def safe_parse_xml(raw: bytes) -> ET.Element:
+    try:
+        return ET.fromstring(raw)
+    except ET.ParseError:
+        txt = raw.decode("utf-8", errors="replace").lstrip("\ufeff")
+        txt = re.sub(r"&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)", "&amp;", txt)
+        txt = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", txt)
+        return ET.fromstring(txt.encode("utf-8"))
 
 
 def norm_text(s: str) -> str:
@@ -186,7 +205,7 @@ def fetch_one_rss(feed: dict, proxy: str, hours: int, cfg_heat: dict, scope: str
     rows, filtered_out = [], 0
     try:
         raw = fetch_bytes(opener, url, timeout=14, accept="application/rss+xml, application/atom+xml, application/xml, text/xml, */*")
-        root = ET.fromstring(raw)
+        root = safe_parse_xml(raw)
         entries = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
         part_key = participant_domain(url, name)
         for el in entries[:max_scan]:

@@ -12,3 +12,5 @@ topics.jsonl
 watch_out/
 *.local.json
 .env
+*.png
+!docs/*.png
