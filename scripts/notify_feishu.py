@@ -188,11 +188,18 @@ def _tag(text: str, color: str = "neutral") -> dict:
     return {"tag": "text_tag", "text": {"tag": "plain_text", "content": text}, "color": color}
 
 
+def _std_icon(token: str, color: str = "grey") -> dict:
+    return {"tag": "standard_icon", "token": token, "color": color}
+
+
 def _origin_banner(origin: str, trigger: str, ts: str) -> dict:
     return {
-        "tag": "markdown",
-        "text_size": "notation",
-        "content": f"<font color='grey'>来源：</font>**{origin}**<font color='grey'>　｜　触发：{trigger}　｜　{ts}</font>",
+        "tag": "div",
+        "icon": _std_icon("info_outlined", "grey"),
+        "text": {
+            "tag": "lark_md",
+            "content": f"<font color='grey'>来源：</font>**{origin}**<font color='grey'>  ｜  {trigger}  ｜  {ts}</font>",
+        },
     }
 
 
@@ -241,6 +248,8 @@ def _card_shell(
     subtitle: str,
     tags: List[dict],
     elements: List[dict],
+    icon_token: str = "remind_outlined",
+    icon_color: str = "red",
 ) -> dict:
     return {
         "msg_type": "interactive",
@@ -249,6 +258,7 @@ def _card_shell(
             "config": {"wide_screen_mode": True, "update_multi": True},
             "header": {
                 "template": "default",
+                "icon": _std_icon(icon_token, icon_color),
                 "title": {"tag": "plain_text", "content": title},
                 "subtitle": {"tag": "plain_text", "content": subtitle},
                 "text_tag_list": tags[:3],
@@ -300,11 +310,22 @@ def build_interactive_card(
         h1_url = str(h1.get("primary_url") or "")
         h1_title = _clean_title(str(h1.get("title") or ""), 64)
         hero_right = [
-            {"tag": "markdown", "content": _meta_markup(h1), "text_size": "notation"},
+            {
+                "tag": "div",
+                "icon": _std_icon("user_outlined" if h1.get("leaders") else "doc_outlined", "red" if h1.get("leaders") else "grey"),
+                "text": {"tag": "lark_md", "content": _meta_markup(h1)},
+            },
             {"tag": "markdown", "content": f"**{h1_title}**", "text_size": "heading-3"},
         ]
         if h1_url.startswith("http"):
-            hero_right.append({"tag": "markdown", "content": f"<font color='red'>[打开一手原帖 / 报道 →]({h1_url})</font>", "text_size": "normal"})
+            hero_right.append({
+                "tag": "button",
+                "text": {"tag": "plain_text", "content": "打开一手原帖"},
+                "type": "default",
+                "size": "small",
+                "icon": _std_icon("external-link_outlined", "default"),
+                "url": h1_url,
+            })
 
         elements.append({"tag": "hr"})
         elements.append({
@@ -362,7 +383,11 @@ def build_interactive_card(
                         "weight": 5,
                         "vertical_align": "center",
                         "elements": [
-                            {"tag": "markdown", "content": _meta_markup(ev), "text_size": "notation"},
+                            {
+                                "tag": "div",
+                                "icon": _std_icon("user_outlined" if is_ldr else "doc_outlined", "red" if is_ldr else "grey"),
+                                "text": {"tag": "lark_md", "content": _meta_markup(ev)},
+                            },
                             {"tag": "markdown", "content": f"**{t}**{link_tail}", "text_size": "normal"},
                         ],
                     },
@@ -373,12 +398,12 @@ def build_interactive_card(
 
     elements.append({"tag": "hr"})
     elements.append({
-        "tag": "markdown",
-        "text_size": "notation",
-        "content": "<font color='grey'>在对话里直接回我序号（如「写 #01」或「把 #02 做成图卡」）即可开干。</font>",
+        "tag": "div",
+        "icon": _std_icon("chat_outlined", "grey"),
+        "text": {"tag": "lark_md", "content": "<font color='grey'>直接回复序号（如「写 #01」或「把 #02 做成图卡」）即可开干。</font>"},
     })
 
-    return _card_shell(header_title, header_sub, header_tags, elements)
+    return _card_shell(header_title, header_sub, header_tags, elements, icon_token="remind_outlined", icon_color="red")
 
 
 def build_decision_card(
@@ -424,7 +449,11 @@ def build_decision_card(
                     "weight": 5,
                     "vertical_align": "center",
                     "elements": [
-                        {"tag": "markdown", "content": f"**{label}**", "text_size": "normal"},
+                        {
+                            "tag": "div",
+                            "icon": _std_icon("check-circle_outlined" if is_rec else "right_outlined", "red" if is_rec else "grey"),
+                            "text": {"tag": "lark_md", "content": f"**{label}**"},
+                        },
                         {"tag": "markdown", "content": f"<font color='grey'>{desc}</font>", "text_size": "notation"},
                     ],
                 },
@@ -432,9 +461,9 @@ def build_decision_card(
         })
     elements.append({"tag": "hr"})
     elements.append({
-        "tag": "markdown",
-        "text_size": "notation",
-        "content": "<font color='grey'>在对话里直接回复选项字母（如「选 A」），我立刻按你的决定继续执行。</font>",
+        "tag": "div",
+        "icon": _std_icon("chat_outlined", "grey"),
+        "text": {"tag": "lark_md", "content": "<font color='grey'>在对话里直接回复选项字母（如「选 A」），我立刻按你的决定继续执行。</font>"},
     })
 
     return _card_shell(
@@ -442,6 +471,8 @@ def build_decision_card(
         f"{origin} · {trigger}",
         [_tag("待你决定", "red"), _tag(origin, "neutral")],
         elements,
+        icon_token="help_outlined",
+        icon_color="red",
     )
 
 
@@ -471,6 +502,8 @@ def build_notify_card(
         f"{origin} · {trigger}",
         [_tag("通知", "neutral"), _tag(origin, "neutral")],
         elements,
+        icon_token="check-circle_outlined",
+        icon_color="grey",
     )
 
 
