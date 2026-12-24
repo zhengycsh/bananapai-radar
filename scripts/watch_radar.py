@@ -86,6 +86,13 @@ def filter_new_alerts(events: List[dict], seen: Dict[str, str], min_heat_general
         threshold = min_heat_leader if has_leader else min_heat_general
         if score >= threshold:
             alerts.append(ev)
+    # Mass-appeal ordering: tech leaders first, real media/X stories above raw GitHub repo descriptions
+    def sort_key(ev: dict):
+        title = str(ev.get("title") or "")
+        srcs = ((ev.get("heat") or {}).get("participants") or [])
+        is_raw_gh = (srcs == ["github"]) and ("/" in title.split(" ")[0])
+        return (0 if ev.get("leaders") else (2 if is_raw_gh else 1), -int((ev.get("heat") or {}).get("hot_score", 0)))
+    alerts.sort(key=sort_key)
     return alerts
 
 
@@ -163,7 +170,7 @@ def run_once(args: argparse.Namespace) -> int:
         return 0
 
     target = notify_feishu.resolve_feishu_target(cfg_path)
-    card = notify_feishu.build_interactive_card(top_push)
+    card = notify_feishu.build_interactive_card(top_push, pool_count=len(events))
     card_path = out_dir / "latest_feishu_card.json"
     card_path.write_text(json.dumps(card, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
