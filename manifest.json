@@ -1,0 +1,19 @@
+{
+  "name": "ai-daily-topic-radar",
+  "display_name": "80% 大众向泛科技爆款选题雷达（含 X 破圈原帖）",
+  "version": "6.0.0",
+  "description": "面向 80% 普通大众的泛科技爆款选题雷达：AI + 机器人 + 自动驾驶 + 手机汽车 + 游戏 + 航天 + 医疗科研，严格近 48h 新鲜度，一票否决程序员圈内黑话，强制必含 ≥4 条真实 X 破圈原帖与渠道来源 Badge，深链 HTTP 200 校验，输出纯白极简 #FFFFFF Top 12 决策台 HTML。",
+  "license": "MIT",
+  "author": "zhengycsh",
+  "homepage": "https://github.com/zhengycsh/bananapai-radar",
+  "triggers": ["今天写什么", "科技选题", "AI 选题", "热度榜", "X 爆款", "选题雷达", "追热点", "topics.jsonl"],
+  "tags": ["选题", "科技博主", "AI博主", "公众号", "小红书", "B站", "X热点"],
+  "permissions": {
+    "filesystem": "workspace_only",
+    "network": "read_only_public_feeds",
+    "shell": "python_local_script"
+  },
+  "dependencies": {
+    "python": ">=3.9"
+  }
+}

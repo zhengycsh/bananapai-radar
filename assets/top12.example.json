@@ -1,0 +1,80 @@
+{
+  "kicker": "80% 大众爆款雷达 · 示例数据（请替换为当日真实采集结果）",
+  "title": "今日全科技大众爆款选题 Top 12（示例）",
+  "subtitle": "演示 v6.0 纯白极简决策台：渠道来源 Badge + 防重叠四象限 + 一键复制选题包",
+  "combo_headline": "把相关的高热事件打包成一篇横向对比或盘点，文末抛具体互动问句提升留言与收藏",
+  "combo_chips": [
+    { "rank": 1, "text": "主爆款话题 A" },
+    { "rank": 2, "text": "同主题 X 原帖" },
+    { "rank": 3, "text": "普通人痛点对照" }
+  ],
+  "archive_link": "",
+  "items": [
+    {
+      "channel": "X",
+      "tag": "未来生活",
+      "icon": "zap",
+      "short_label": "无人车自交付",
+      "title": "示例：某车企在 X 官宣首辆无方向盘无人车自主开到客户家门口交付",
+      "hot": 99,
+      "worth": 98,
+      "metric_tag": "X 原帖 · 示例数据",
+      "why": "人人 1 秒听懂的科幻名场面：不用去 4S 店提车，车自己开到楼下。",
+      "angle_gzh": "真没方向盘了！全球第一辆自己开到家门口的无人车长什么样？",
+      "angle_video": "0–3 秒直接放车辆抵达实拍 + 大字「买车不用提，自己开回家」",
+      "caution": "注明真实使用门槛（月订阅费、限定试点城市），不吹嘘成全球立即可买。",
+      "url": "https://example.com/demo-x-post",
+      "url_label": "X 原帖",
+      "alt_url": "https://example.com/demo-news",
+      "alt_label": "外媒报道"
+    },
+    {
+      "channel": "X",
+      "tag": "AI失控担忧",
+      "icon": "message",
+      "short_label": "限制AI智商",
+      "title": "示例：头部 AI 掌门人 X 发长帖呼吁立法限制 AI 相对人类的能力上限",
+      "hot": 96,
+      "worth": 95,
+      "metric_tag": "X 原帖 · 示例数据",
+      "why": "直击普通人最关心的焦虑：「AI 会不会失控超过人类？」",
+      "angle_gzh": "造 AI 的老板亲自喊着装刹车？这场争论背后普通人最该看懂什么",
+      "angle_video": "首屏放原帖截图 + 一句中文大白话核心观点。",
+      "caution": "同时交代支持安全监管与质疑垄断护城河两方声音。",
+      "url": "https://example.com/demo-x-post-2",
+      "url_label": "X 原帖"
+    },
+    {
+      "channel": "IT之家",
+      "tag": "机器人进家",
+      "icon": "bot",
+      "short_label": "机器人学洗碗",
+      "title": "示例：数百台人形机器人 24 小时同步练习洗碗做家务",
+      "hot": 94,
+      "worth": 93,
+      "metric_tag": "强视觉场景 · 示例",
+      "why": "每个家庭都想看「机器人什么时候真能替我洗碗」。",
+      "angle_gzh": "1 台摔倒 400 台同步进化！人形机器人离真进普通家庭还有几年？",
+      "angle_video": "前后对比「人类刷碗叹气 vs 机器人整齐作业」。",
+      "caution": "区分实验室训练与家庭量产商业化时间表。",
+      "url": "https://example.com/demo-robot",
+      "url_label": "媒体报道"
+    },
+    {
+      "channel": "量子位",
+      "tag": "医疗救命",
+      "icon": "book",
+      "short_label": "AI研发新药",
+      "title": "示例：高校团队利用 AI 研发神经退行性疾病新药获批进入临床试验",
+      "hot": 91,
+      "worth": 92,
+      "metric_tag": "温暖硬科技 · 示例",
+      "why": "比裁员焦虑更有转发温度，朋友圈高点赞正能量题。",
+      "angle_gzh": "这才是 AI 最该干的事：用 AI 加速的新药走进人体试验了",
+      "angle_video": "对比传统十年找药成本 vs AI 加速流程。",
+      "caution": "必须明确「获批临床试验 ≠ 已上市治愈」，严守科普红线。",
+      "url": "https://example.com/demo-bio",
+      "url_label": "报道原文"
+    }
+  ]
+}

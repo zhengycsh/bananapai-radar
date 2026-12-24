@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "topics.jsonl record (v2.0)",
+  "type": "object",
+  "required": ["id", "decision", "hot_score", "score", "gates_passed", "route", "title_main", "product_full_name", "source_url", "own_judgment"],
+  "properties": {
+    "id": { "type": "string" },
+    "decision": { "enum": ["HOT_RUSH", "APPROVED", "WATCH", "DROPPED"] },
+    "hot_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "heat": { "type": "object" },
+    "gates_passed": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "route": { "enum": ["A", "B", "C", "D"] },
+    "title_main": { "type": "string" },
+    "title_alt": { "type": "string" },
+    "cover_text": { "type": "string" },
+    "product_full_name": { "type": "string" },
+    "source_url": { "type": "string" },
+    "source_summary": { "type": "string" },
+    "track": { "type": "string" },
+    "age_hours": { "type": "number" },
+    "visual_gif_count": { "type": "integer" },
+    "own_judgment": { "type": "string" },
+    "title_issues": { "type": "array", "items": { "type": "string" } },
+    "reasons": { "type": "array", "items": { "type": "string" } },
+    "angles": { "type": "object" },
+    "gates": { "type": "object" }
+  }
+}

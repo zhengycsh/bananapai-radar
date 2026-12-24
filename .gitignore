@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db
+state.json
+raw_signals.json
+radar_report.html
+radar_report.md
+topics.jsonl

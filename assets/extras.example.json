@@ -1,0 +1,27 @@
+{
+  "deals": [
+    {
+      "title": "示例平台 Flash 模型限时免费（零积分调用）",
+      "provider": "Example AI",
+      "perk": "指定轻量模型每日免费额度 / 免积分",
+      "deadline": "2026-12-31",
+      "eligibility": "新老用户客户端内可用（以官方控制台实时规则为准）",
+      "hook_tag": "限免倒计时",
+      "hot_score": 90,
+      "source": "官方公告",
+      "url": "https://example.com/free-promo"
+    }
+  ],
+  "viral_x": [
+    {
+      "kind": "爆火视频",
+      "title": "示例：某工程师用新多模态模型做实时视频拆解，播放破千万",
+      "person_or_handle": "@example_builder",
+      "metric": "1,000万+ 播放（示例）",
+      "quote_or_hook": "把复杂技术直接变成普通人 3 秒看懂的反差画面",
+      "hot_score": 92,
+      "source": "外媒报道",
+      "url": "https://example.com/viral-video"
+    }
+  ]
+}

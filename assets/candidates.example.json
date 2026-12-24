@@ -1,0 +1,74 @@
+[
+  {
+    "title_main": "302.8万人围观：她把文档删掉99%，AI产出质量反而飙升",
+    "title_alt": "别再往提示词塞废话了！开源新工作流实测砍掉一半成本",
+    "cover_text": "删掉99%废话真香",
+    "product_full_name": "Agent Skills 极简工作流",
+    "route": "B",
+    "source_url": "https://github.com/example/agent-skills-demo",
+    "track": "overseas_official",
+    "age_hours": 14,
+    "is_head_to_head": true,
+    "low_follower_viral": true,
+    "visual_gif_count": 6,
+    "gates": {
+      "traffic": { "ok": true, "evidence": "原帖 302.8万浏览 / 2.4万收藏（示例数据）" },
+      "visual": { "ok": true, "evidence": "含 6 段同题前后对比录屏可转 1.0x GIF" },
+      "benchmark": { "ok": true, "evidence": "含 Token 消耗与通过率前后实测对照表" }
+    },
+    "own_judgment": "大多数人不是不会写 Prompt，而是把太多废话文档塞进上下文，反而拉低了执行准确率。",
+    "angles": {
+      "gzh": "用自己仓库删前删后对比图开局，讲透精简规范的体感收益",
+      "bilibili": "左右分屏实时跑同一任务，直观展示耗时与报错差异",
+      "xhs": "6 张 3:4 卡片拆出 5 条最值得立刻删掉的废话指令"
+    }
+  },
+  {
+    "title_main": "某新模型传闻即将发布？网友炸翻全网看呆了",
+    "title_alt": "一文读懂 AGENTS.md 和 Harness 底层",
+    "cover_text": "又要来了",
+    "product_full_name": "未官宣传闻模型",
+    "route": "C",
+    "source_url": "https://example.com/rumor-post",
+    "track": "domestic_clue_only",
+    "age_hours": 40,
+    "is_head_to_head": false,
+    "low_follower_viral": false,
+    "visual_gif_count": 0,
+    "gates": {
+      "traffic": { "ok": false, "evidence": "仅二手转述，未查到一手官方帖" },
+      "visual": { "ok": false, "evidence": "无任何视频或实拍 Demo" },
+      "benchmark": { "ok": false, "evidence": "无权威评测表" }
+    },
+    "own_judgment": "",
+    "angles": {
+      "gzh": "无",
+      "bilibili": "无",
+      "xhs": "无"
+    }
+  },
+  {
+    "title_main": "DeepSeek-V4.1 开源更新：同题实测跑赢自家旧版，这 2 个坑要注意",
+    "title_alt": "本地部署成本砍半？DeepSeek-V4.1 实测对比",
+    "cover_text": "成本砍半真省钱",
+    "product_full_name": "DeepSeek-V4.1",
+    "route": "A",
+    "source_url": "https://github.com/deepseek-ai/example-v41",
+    "track": "domestic_official",
+    "age_hours": 20,
+    "is_head_to_head": true,
+    "low_follower_viral": false,
+    "visual_gif_count": 3,
+    "gates": {
+      "traffic": { "ok": true, "evidence": "GitHub / 官方发布帖高互动（示例数据）" },
+      "visual": { "ok": false, "evidence": "目前仅 3 段演示视频，待补至 5 支" },
+      "benchmark": { "ok": true, "evidence": "官方仓库附完整基准分数表" }
+    },
+    "own_judgment": "对日常写代码和批量跑脚本的人，它真正的卖点不是榜一，而是把高分压到了敢放开用的价格。",
+    "angles": {
+      "gzh": "官方原表 + 3 段原速 GIF + 坦白 2 个真实短板",
+      "bilibili": "3 道刁钻提示词同台实测对比",
+      "xhs": "一张价格对比卡 + 3 句话选型建议"
+    }
+  }
+]

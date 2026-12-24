@@ -1,0 +1,38 @@
+{
+  "hn_queries": [
+    "OpenAI",
+    "Claude",
+    "Gemini",
+    "DeepSeek",
+    "Qwen",
+    "Kimi",
+    "Hunyuan",
+    "Kling",
+    "Seedance",
+    "MiniMax",
+    "GLM",
+    "Grok",
+    "LLM",
+    "AI agent",
+    "WorkBuddy"
+  ],
+  "hn_min_points": 15,
+  "github_rising_query": "(llm OR agent OR mcp OR deepseek) created:>={since_date}",
+  "github_rising_days": 14,
+  "github_evergreen_query": "(llm OR agent OR skill OR mcp) pushed:>={since_date}",
+  "rss_feeds": [
+    { "name": "OpenAI News", "track": "overseas_official", "vertical_ai": true, "direct": false, "max_scan": 20, "max_keep": 10, "url": "https://openai.com/news/rss.xml" },
+    { "name": "Google DeepMind", "track": "overseas_official", "vertical_ai": true, "direct": false, "max_scan": 15, "max_keep": 8, "url": "https://deepmind.google/blog/rss.xml" },
+    { "name": "Google AI Blog", "track": "overseas_official", "vertical_ai": true, "direct": false, "max_scan": 15, "max_keep": 8, "url": "https://blog.google/technology/ai/rss/" },
+    { "name": "Hugging Face Blog", "track": "overseas_official", "vertical_ai": true, "direct": false, "max_scan": 20, "max_keep": 10, "url": "https://huggingface.co/blog/feed.xml" },
+    { "name": "TechCrunch AI", "track": "overseas_media", "vertical_ai": true, "direct": false, "max_scan": 20, "max_keep": 10, "url": "https://techcrunch.com/category/artificial-intelligence/feed/" },
+    { "name": "The Verge AI", "track": "overseas_media", "vertical_ai": true, "direct": false, "max_scan": 15, "max_keep": 10, "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml" },
+    { "name": "VentureBeat AI", "track": "overseas_media", "vertical_ai": true, "direct": false, "max_scan": 15, "max_keep": 8, "url": "https://venturebeat.com/category/ai/feed/" },
+    { "name": "MIT Tech Review AI", "track": "overseas_media", "vertical_ai": true, "direct": false, "max_scan": 15, "max_keep": 6, "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed" },
+    { "name": "Simon Willison", "track": "overseas_community", "vertical_ai": false, "direct": false, "max_scan": 25, "max_keep": 10, "url": "https://simonwillison.net/atom/everything/" },
+    { "name": "TechNode（英文中国科技）", "track": "domestic_en_bridge", "vertical_ai": false, "direct": false, "max_scan": 60, "max_keep": 15, "url": "https://technode.com/feed/" },
+    { "name": "爱范儿（仅AI线索）", "track": "domestic_clue_only", "vertical_ai": false, "direct": true, "max_scan": 25, "max_keep": 12, "url": "https://www.ifanr.com/feed" },
+    { "name": "量子位（仅AI线索）", "track": "domestic_clue_only", "vertical_ai": false, "direct": true, "max_scan": 20, "max_keep": 12, "url": "https://www.qbitai.com/feed" },
+    { "name": "IT之家（仅AI线索）", "track": "domestic_clue_only", "vertical_ai": false, "direct": true, "max_scan": 60, "max_keep": 15, "url": "https://www.ithome.com/rss/" }
+  ]
+}

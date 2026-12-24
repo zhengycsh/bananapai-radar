@@ -1,0 +1,124 @@
+{
+  "ai_include_keywords": [
+    "deepseek", "openai", "chatgpt", "gpt-", "gpt ", "gpt6", "gpt5", "o3", "o4",
+    "claude", "anthropic", "sonnet", "opus", "haiku",
+    "gemini", "deepmind", "veo", "nano banana",
+    "grok", "xai",
+    "kimi", "moonshot", "月之暗面",
+    "hunyuan", "混元", "hy3", "hy4", "元宝", "workbuddy", "tencent ai",
+    "qwen", "千问", "通义", "tongyi", "wanxiang", "万相", "happywan",
+    "doubao", "豆包", "seedance", "seedream", "volcano engine", "火山引擎",
+    "kling", "可灵", "pixverse", "hailuo", "海螺", "minimax",
+    "zhipu", "智谱", "glm", "stepfun", "阶跃", "baichuan", "百川", "yi-",
+    "llama", "mistral", "hugging face", "huggingface", "sora", "runway",
+    "midjourney", "flux", "stable diffusion", "comfyui", "openclaw",
+    "cursor", "windsurf", "codex", "copilot", "devin", "dify", "n8n",
+    "artificial intelligence", "llm", "llms", "large language", "language model",
+    "ai agent", "agentic", "agent skill", "agent skills", "skills.sh", "mcp",
+    "rag", "fine-tun", "reasoning model", "open-weight", "open weight",
+    "inference", "token/s", "tokens/s", "context window", "multimodal",
+    "text-to-video", "image-to-video", "ai video", "ai search", "ai chip",
+    "nvidia", "英伟达", "ascend", "昇腾", "artificial analysis", "vibe coding",
+    "人工智能", "大模型", "大语言模型", "语言模型", "智能体", "多模态", "具身",
+    "文生图", "文生视频", "图生视频", "生图", "生视频", "算力", "推理", "开源模型",
+    "端侧模型", "ai助手", "ai办公", "ai编程", "ai剪辑", "ai搜索", "ai插件", "ai玩具", "ai应用", "ai模型"
+  ],
+  "non_ai_exclude_patterns": [
+    "galgame", "steam", "电竞", "顺风车", "汽车销量", "腾势", "长城汽车", "手持智能相机",
+    "阔直板", "智能手机 soc", "手机销量", "easter egg", "windows nt 4.0", "mciavi32",
+    "diné weaving", "navajo", "avoid being fingerprinted", "comment history", "pbs station"
+  ],
+  "ip_gravity_tiers": {
+    "S": {
+      "score": 30,
+      "label": "S级国民流量盘",
+      "entities": [
+        { "id": "deepseek", "label": "DeepSeek", "aliases": ["deepseek", "深度求索"] },
+        { "id": "openai", "label": "OpenAI / ChatGPT", "aliases": ["openai", "chatgpt", "gpt-6", "gpt-5", "gpt-ada", "sora", "codex"] },
+        { "id": "claude", "label": "Claude / Anthropic", "aliases": ["claude", "anthropic", "sonnet", "opus"] },
+        { "id": "gemini", "label": "Gemini / Google AI", "aliases": ["gemini", "deepmind", "google ai", "nano banana"] },
+        { "id": "tencent_hy", "label": "腾讯混元 / WorkBuddy", "aliases": ["hunyuan", "混元", "hy4", "hy3", "workbuddy", "元宝"] },
+        { "id": "doubao", "label": "豆包 / Seedance", "aliases": ["doubao", "豆包", "seedance", "seedream", "bytedance", "字节跳动"] },
+        { "id": "nvidia", "label": "英伟达 / 黄仁勋", "aliases": ["nvidia", "英伟达", "jensen", "黄仁勋"] },
+        { "id": "grok", "label": "xAI / Grok / 马斯克", "aliases": ["grok", "xai", "musk", "马斯克"] }
+      ]
+    },
+    "A": {
+      "score": 22,
+      "label": "A级主流热点盘",
+      "entities": [
+        { "id": "kimi", "label": "Kimi / 月之暗面", "aliases": ["kimi", "moonshot", "月之暗面"] },
+        { "id": "qwen", "label": "千问 / Qwen", "aliases": ["qwen", "千问", "通义", "tongyi", "alibaba ai"] },
+        { "id": "kling", "label": "可灵 / Kling", "aliases": ["kling", "可灵", "kuaishou"] },
+        { "id": "glm", "label": "智谱 / GLM", "aliases": ["zhipu", "智谱", "glm"] },
+        { "id": "minimax", "label": "MiniMax / 海螺", "aliases": ["minimax", "海螺", "hailuo"] },
+        { "id": "pixverse", "label": "PixVerse", "aliases": ["pixverse"] },
+        { "id": "cursor", "label": "Cursor / AI编程", "aliases": ["cursor", "windsurf", "copilot", "opencode"] },
+        { "id": "openclaw", "label": "OpenClaw", "aliases": ["openclaw"] },
+        { "id": "microsoft_ai", "label": "微软 AI", "aliases": ["microsoft ceo", "microsoft ai", "nadella"] },
+        { "id": "apple_ai", "label": "苹果 AI", "aliases": ["apple intelligence", "apple ai", "siri"] }
+      ]
+    },
+    "B": {
+      "score": 13,
+      "label": "B级AI圈热点",
+      "entities": [
+        { "id": "huggingface", "label": "Hugging Face / 开源", "aliases": ["hugging face", "huggingface", "lfm3", "llama", "mistral"] },
+        { "id": "agent_skill", "label": "Agent / Skill 生态", "aliases": ["agent skill", "agent skills", "skills.sh", "mcp", "hermes-agent", "pi roam", "agentic"] },
+        { "id": "ai_robot", "label": "具身智能 / 机器人", "aliases": ["机器人", "具身", "microduck", "isaac sim"] },
+        { "id": "ai_security", "label": "AI 安全 / 漏洞", "aliases": ["infostealer", "cybersecurity", "cyber", "xss", "jailbreak"] }
+      ]
+    }
+  },
+  "mass_hook_rules": [
+    {
+      "tag": "限免/省钱",
+      "points": 25,
+      "patterns": [
+        "免费", "限免", "白嫖", "零积分", "免单", "降价", "1/12", "1/8", "cheapest", "free", "don't pay",
+        "api rates", "cost", "pricing", "prices", "crushing", "便宜", "成本", "省钱", "薅羊毛", "养一只鹈鹕"
+      ]
+    },
+    {
+      "tag": "争议/翻车",
+      "points": 20,
+      "patterns": [
+        "卸载", "refuses", "won't finish", "sabotaged", "malicious", "infostealer", "窃密", "木马",
+        "scandal", "blasts", "crack", "halts", "refusal", "拒答", "controversy", "controversial",
+        "leaked", "leak", "live feed", "deleted blog", "leaves google", "doubts", "harsher", "crisis",
+        "no claude", "mitnc", "unreleased", "吵", "翻车", "封杀", "暂停", "漏洞", "泄密", "曝光", "危机", "失控"
+      ]
+    },
+    {
+      "tag": "首发/强对比",
+      "points": 16,
+      "patterns": [
+        "flash", "beta", "public beta", "introducing", "releases", "debuts", "launches", "发布", "公测",
+        "实测", "首款", "新一代", "横评", "4.5x", "40% fewer", "token/s", "faster", "enhanced 3d",
+        "1m", "context", "国产芯片", "tips and prompts", "70 of our", "提速", "开箱", "上线", "开源"
+      ]
+    },
+    {
+      "tag": "大众办公/痛点",
+      "points": 12,
+      "patterns": [
+        "office", "productivity", "workplace", "laptops", "phones", "notebook", "ppt", "doc",
+        "办公", "普通人", "手机", "笔记本", "剪辑", "写代码", "工作流", "翻译", "玩偶", "游戏", "game development"
+      ]
+    }
+  ],
+  "too_niche_penalty": {
+    "points": 12,
+    "patterns": [
+      "birch and swinnerton-dyer", "elliptic curves", "preprints", "distributed filesystem",
+      "3fs:", "physicists make progress", "drafters", "agent logs", "governance", "editorial lapse",
+      "enterprise ai's real risk", "hardware", "soc", "边缘 ai 计算机", "jetson thor", "工控"
+    ]
+  },
+  "heat_model": {
+    "window_hours": 48,
+    "extended_window_hours": 72,
+    "half_life_hours": 24,
+    "min_participants_for_corroborated": 2
+  }
+}
