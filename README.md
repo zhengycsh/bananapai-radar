@@ -12,7 +12,23 @@
 
 - **科技大佬活动与发言加权追踪**（`assets/tech_leaders.json`）：覆盖马斯克、奥尔特曼、黄仁勋、雷军、梁文锋、扎克伯格、库克、皮查伊、纳德拉、哈萨比斯、阿莫代伊、杨立昆、王兴兴、余承东、冯骥等 20 位大众耳熟能详的顶流人物。命中**发言/专访/演讲/发布会/直播/表态**自动提权，并在网页看板提供独立的 **`大佬动态`** 筛选标签。
 - **每 3 小时主动巡检 + 严格去重**（`scripts/watch_radar.py`）：支持 `--once`（适配 Windows 计划任务 / Linux Crontab / GitHub Actions）与 `--loop --interval-hours 3` 常驻模式；通过 `state/seen_events.json`（7 天滚动窗口）保证只推送**新出现的达标热点**（普通 `≥72` / 大佬 `≥62`）。
-- **默认飞书主动推送 + 首次使用引导**（`scripts/setup_feishu.py` + `scripts/notify_feishu.py`）：首次运行自动询问是否接入飞书自定义机器人 Webhook（支持 HMAC-SHA256 签名校验），以结构化飞书交互卡片直达群聊；所有凭据保存在 `.gitignore` 的本地 `state/config.json`，零密钥泄露。
+- **默认飞书主动推送 + 首次使用引导**（`scripts/setup_feishu.py` + `scripts/notify_feishu.py`）：首次运行自动询问接入飞书机器人 Webhook（支持 HMAC-SHA256 签名校验），以结构化卡片直达群聊；凭据仅保存在 `.gitignore` 的本地 `state/config.json`，零密钥泄露。
+
+## 快速安装
+
+把这句话发给你的 Agent：
+
+```text
+帮我安装这个 skill：https://github.com/zhengycsh/bananapai-radar
+```
+
+或者用 `skills` CLI 一行安装：
+
+```bash
+npx skills add zhengycsh/bananapai-radar
+```
+
+English guide: [README.en.md](./README.en.md)
 
 ## 目录结构
 
