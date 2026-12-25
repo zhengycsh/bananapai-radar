@@ -95,6 +95,36 @@ class TestRadarV75(unittest.TestCase):
         body_str = json.dumps(card, ensure_ascii=False)
         self.assertIn("反重力 · bananapai-radar", body_str)
         self.assertNotIn("`[", body_str)
+        self.assertTrue(card["header"]["title"]["content"].startswith("📡【热点雷达】"))
+
+    def test_feishu_notify_kind_differentiation(self):
+        audit = notify_feishu.build_notify_card(
+            "红队深审完毕：6 个 Skill 已加固上线",
+            "全部通过",
+            origin="反重力 · Skill 红队审计",
+            trigger="6 仓加固上线回执",
+        )["card"]
+        self.assertTrue(audit["header"]["title"]["content"].startswith("🛡️【审计上线】"))
+        self.assertEqual(audit["header"]["icon"]["token"], "flag_outlined")
+        self.assertEqual(audit["header"]["icon"]["color"], "purple")
+        self.assertEqual(audit["header"]["text_tag_list"][0]["color"], "purple")
+
+        vid = notify_feishu.build_notify_card(
+            "《欲望的钟摆》渲染完成",
+            "2K 竖屏通过",
+            kind="video",
+        )["card"]
+        self.assertTrue(vid["header"]["title"]["content"].startswith("🎬【视频成片】"))
+        self.assertEqual(vid["header"]["icon"]["token"], "video_outlined")
+        self.assertEqual(vid["header"]["icon"]["color"], "blue")
+
+        err = notify_feishu.build_notify_card(
+            "商汤接口 503 异常告警",
+            "请检查重试",
+        )["card"]
+        self.assertTrue(err["header"]["title"]["content"].startswith("🚨【异常告警】"))
+        self.assertEqual(err["header"]["icon"]["token"], "warning_outlined")
+        self.assertEqual(err["header"]["icon"]["color"], "orange")
 
 
 if __name__ == "__main__":

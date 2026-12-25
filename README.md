@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./docs/readme-cover.svg" alt="bananapai-radar — 泛科技爆款选题雷达" width="100%">
+</p>
+
 # bananapai-radar
 
 > **面向 80% 普通大众的泛科技爆款选题雷达 Skill（v7.0 · 科技大佬追踪 + 每 3 小时主动感知 + 飞书默认推送 · MIT）**
@@ -10,7 +14,7 @@
 
 ## v7.0 重磅升级
 
-- **科技大佬活动与发言加权追踪**（`assets/tech_leaders.json`）：覆盖马斯克、奥尔特曼、黄仁勋、雷军、梁文锋、扎克伯格、库克、皮查伊、纳德拉、哈萨比斯、阿莫代伊、杨立昆、王兴兴、余承东、冯骥等 20 位大众耳熟能详的顶流人物。命中**发言/专访/演讲/发布会/直播/表态**自动提权，并在网页看板提供独立的 **`大佬动态`** 筛选标签。
+- **科技大佬活动与发言加权追踪**（`assets/tech_leaders.json`）：覆盖马斯克、奥尔特曼、黄仁勋、雷军、梁文锋、扎克伯格、库克、皮查伊、纳德拉、哈萨比斯、阿莫代伊、杨立昆、王兴兴、余承东、冯骥等 20 位顶流科技大佬，命中**发言/演讲/专访/发布会/表态**自动提权，看板内置独立 **`大佬动态`** 筛选。
 - **每 3 小时主动巡检 + 严格去重**（`scripts/watch_radar.py`）：支持 `--once`（适配 Windows 计划任务 / Linux Crontab / GitHub Actions）与 `--loop --interval-hours 3` 常驻模式；通过 `state/seen_events.json`（7 天滚动窗口）保证只推送**新出现的达标热点**（普通 `≥72` / 大佬 `≥62`）。
 - **默认飞书主动推送 + 首次使用引导**（`scripts/setup_feishu.py` + `scripts/notify_feishu.py`）：首次运行自动询问接入飞书机器人 Webhook（支持 HMAC-SHA256 签名校验），以结构化卡片直达群聊；凭据仅保存在 `.gitignore` 的本地 `state/config.json`，零密钥泄露。
 

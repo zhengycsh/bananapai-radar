@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""notify_feishu.py — v3.0 零依赖飞书卡片 Schema 2.0 极简纯白引擎
+"""notify_feishu.py — v3.1 零依赖飞书卡片 Schema 2.0 极简纯白引擎
 
-审美铁律（严禁彩虹杂色/粉蓝浅底抬头）：
-- 纯白 header（template="default"）+ 墨黑主字 + 唯一绯红强调（red）+ 冷灰辅字（grey）
-- 强制每张卡片在标题右侧 text_tag_list 与副标题清晰标出【来源 / 项目 / 触发方式】
-  （例如：「来源：反重力 · bananapai-radar · 每 3 小时自动巡检」「来源：反重力 · Skill 制作 · 待你拍板」）
-- 三套 Schema 2.0 模板：radar（科技热点简报）/ decision（待你决定选择卡）/ notify（任务进度回执）
+审美与区分度铁律（严禁彩虹杂色/粉蓝浅底抬头）：
+- 纯白 header（template="default"）+ 墨黑主字 + 高区分度类型图标/彩色标签/标题前缀
+- 强制每张卡片在【左图标 + 标题前缀 + 右侧彩色标签 + 顶部来源栏】四维清晰区分通知类型：
+  radar(📡 热点雷达/红) / decision(❓ 待你拍板/红) / video(🎬 视频成片/蓝) /
+  article(📰 图文交付/青) / audit(🛡️ 审计上线/紫) / alert(🚨 异常告警/橙) /
+  sync(🧠 记忆同步/浅蓝) / skill(🧩 技能发布/靛蓝) / done(✅ 完成回执/绿)
 """
 
 from __future__ import annotations
@@ -184,6 +185,130 @@ def _clean_title(title: str, max_len: int = 58) -> str:
     return t
 
 
+CARD_PROFILES: Dict[str, dict] = {
+    "radar": {
+        "emoji": "📡",
+        "prefix": "热点雷达",
+        "tag": "📡 热点雷达",
+        "tag_color": "red",
+        "icon": "bell_outlined",
+        "icon_color": "red",
+    },
+    "decision": {
+        "emoji": "❓",
+        "prefix": "待你拍板",
+        "tag": "❓ 待你决定",
+        "tag_color": "red",
+        "icon": "help_outlined",
+        "icon_color": "red",
+    },
+    "video": {
+        "emoji": "🎬",
+        "prefix": "视频成片",
+        "tag": "🎬 视频成片",
+        "tag_color": "blue",
+        "icon": "video_outlined",
+        "icon_color": "blue",
+    },
+    "article": {
+        "emoji": "📰",
+        "prefix": "图文交付",
+        "tag": "📰 图文交付",
+        "tag_color": "turquoise",
+        "icon": "doc_outlined",
+        "icon_color": "turquoise",
+    },
+    "audit": {
+        "emoji": "🛡️",
+        "prefix": "审计上线",
+        "tag": "🛡️ 审计上线",
+        "tag_color": "purple",
+        "icon": "flag_outlined",
+        "icon_color": "purple",
+    },
+    "alert": {
+        "emoji": "🚨",
+        "prefix": "异常告警",
+        "tag": "🚨 异常告警",
+        "tag_color": "orange",
+        "icon": "warning_outlined",
+        "icon_color": "orange",
+    },
+    "sync": {
+        "emoji": "🧠",
+        "prefix": "记忆同步",
+        "tag": "🧠 记忆同步",
+        "tag_color": "wathet",
+        "icon": "refresh_outlined",
+        "icon_color": "wathet",
+    },
+    "skill": {
+        "emoji": "🧩",
+        "prefix": "技能发布",
+        "tag": "🧩 技能发布",
+        "tag_color": "indigo",
+        "icon": "code_outlined",
+        "icon_color": "indigo",
+    },
+    "done": {
+        "emoji": "✅",
+        "prefix": "完成回执",
+        "tag": "✅ 完成回执",
+        "tag_color": "green",
+        "icon": "done_outlined",
+        "icon_color": "green",
+    },
+}
+
+_KIND_ALIASES = {
+    "notify": "done",
+    "success": "done",
+    "error": "alert",
+    "warn": "alert",
+    "warning": "alert",
+    "qa": "audit",
+    "report": "audit",
+    "gzh": "article",
+    "xhs": "article",
+    "memory": "sync",
+    "notion": "sync",
+    "feishu": "sync",
+}
+
+
+def infer_notify_kind(title: str, origin: str = "", trigger: str = "", kind: str = "") -> str:
+    k = (kind or "").strip().lower()
+    if k and k != "auto":
+        k = _KIND_ALIASES.get(k, k)
+        if k in CARD_PROFILES:
+            return k
+    hay = f"{title} {origin} {trigger}".lower()
+    rules = [
+        ("alert", r"报错|失败|异常|告警|阻断|崩溃|熔断|泄露|error|fail|oom|blocked|503|403|401"),
+        ("audit", r"红队|审计|深审|加固|质检|安全区|校验|验收|\bqa\b|audit"),
+        ("decision", r"拍板|选择|决策|待定|二选一|确认|decision"),
+        ("radar", r"雷达|热点|爆款简报|巡检|radar|top12|top10"),
+        ("video", r"视频|成片|2k|4k|竖屏|横屏|remotion|渲染|配音|口播|剪辑|\.mp4"),
+        ("article", r"公众号|图文|小红书|图卡|文章|排版|gzh|xhs|封面"),
+        ("sync", r"同步|记忆|知识库|notion|飞书|提词器|shared-memory"),
+        ("skill", r"skill|技能|仓库|github|发布|上线|打包|mcp"),
+    ]
+    for target_kind, pat in rules:
+        if re.search(pat, hay):
+            return target_kind
+    return "done"
+
+
+def _format_card_title(title: str, profile: dict) -> str:
+    clean = re.sub(r"\s+", " ", str(title or "")).strip()
+    emojis = tuple(p["emoji"] for p in CARD_PROFILES.values()) + ("🔥", "⚡", "📢", "📌")
+    if clean.startswith(emojis):
+        return clean
+    if clean.startswith("【"):
+        return f"{profile['emoji']} {clean}"
+    return f"{profile['emoji']}【{profile['prefix']}】{clean}"
+
+
 def _tag(text: str, color: str = "neutral") -> dict:
     return {"tag": "text_tag", "text": {"tag": "plain_text", "content": text}, "color": color}
 
@@ -192,10 +317,10 @@ def _std_icon(token: str, color: str = "grey") -> dict:
     return {"tag": "standard_icon", "token": token, "color": color}
 
 
-def _origin_banner(origin: str, trigger: str, ts: str) -> dict:
+def _origin_banner(origin: str, trigger: str, ts: str, icon_color: str = "grey") -> dict:
     return {
         "tag": "div",
-        "icon": _std_icon("info_outlined", "grey"),
+        "icon": _std_icon("info_outlined", icon_color),
         "text": {
             "tag": "lark_md",
             "content": f"<font color='grey'>来源：</font>**{origin}**<font color='grey'>  ｜  {trigger}  ｜  {ts}</font>",
@@ -282,20 +407,21 @@ def build_interactive_card(
     trigger: str = "每 3 小时自动巡检",
 ) -> dict:
     now_str = datetime.datetime.now().strftime("%m-%d %H:%M")
+    prof = CARD_PROFILES["radar"]
     ordered = sorted(
         events,
         key=lambda e: (0 if e.get("leaders") else 1, -int((e.get("heat") or {}).get("hot_score", 0))),
     )[:6]
     leader_cnt = sum(1 for ev in ordered if ev.get("leaders"))
 
-    header_title = title or "科技爆款热点简报"
+    header_title = _format_card_title(title or "科技爆款热点简报", prof)
     header_sub = subtitle or f"近 48h 权威信源去重 · 按大众传播热度排序"
-    header_tags = [_tag(origin, "neutral"), _tag(trigger, "neutral")]
+    header_tags = [_tag(prof["tag"], prof["tag_color"]), _tag(origin, "neutral"), _tag(trigger, "neutral")]
     if leader_cnt:
-        header_tags = [_tag(f"含大佬 {leader_cnt}", "red"), _tag(trigger, "neutral")]
+        header_tags = [_tag(prof["tag"], prof["tag_color"]), _tag(f"含大佬 {leader_cnt}", "red"), _tag(trigger, "neutral")]
 
     elements: List[dict] = [
-        _origin_banner(origin, trigger, now_str),
+        _origin_banner(origin, trigger, now_str, icon_color=prof["icon_color"]),
         {"tag": "hr"},
         _stat_strip([
             ("本次新增", f"{len(ordered)}", False),
@@ -403,7 +529,14 @@ def build_interactive_card(
         "text": {"tag": "lark_md", "content": "<font color='grey'>直接回复序号（如「写 #01」或「把 #02 做成图卡」）即可开干。</font>"},
     })
 
-    return _card_shell(header_title, header_sub, header_tags, elements, icon_token="remind_outlined", icon_color="red")
+    return _card_shell(
+        header_title,
+        header_sub,
+        header_tags,
+        elements,
+        icon_token=prof["icon"],
+        icon_color=prof["icon_color"],
+    )
 
 
 def build_decision_card(
@@ -415,8 +548,9 @@ def build_decision_card(
     trigger: str = "任务待拍板",
 ) -> dict:
     now_str = datetime.datetime.now().strftime("%m-%d %H:%M")
+    prof = CARD_PROFILES["decision"]
     elements: List[dict] = [
-        _origin_banner(origin, trigger, now_str),
+        _origin_banner(origin, trigger, now_str, icon_color=prof["icon_color"]),
         {"tag": "hr"},
         {"tag": "markdown", "content": context, "text_size": "normal"},
     ]
@@ -467,12 +601,12 @@ def build_decision_card(
     })
 
     return _card_shell(
-        title,
+        _format_card_title(title, prof),
         f"{origin} · {trigger}",
-        [_tag("待你决定", "red"), _tag(origin, "neutral")],
+        [_tag(prof["tag"], prof["tag_color"]), _tag(origin, "neutral")],
         elements,
-        icon_token="help_outlined",
-        icon_color="red",
+        icon_token=prof["icon"],
+        icon_color=prof["icon_color"],
     )
 
 
@@ -485,9 +619,12 @@ def build_notify_card(
     link_url: str = "",
     origin: str = "反重力",
     trigger: str = "完成回执",
+    kind: str = "auto",
 ) -> dict:
     now_str = datetime.datetime.now().strftime("%m-%d %H:%M")
-    elements: List[dict] = [_origin_banner(origin, trigger, now_str), {"tag": "hr"}]
+    resolved_kind = infer_notify_kind(title, origin=origin, trigger=trigger, kind=kind)
+    prof = CARD_PROFILES.get(resolved_kind, CARD_PROFILES["done"])
+    elements: List[dict] = [_origin_banner(origin, trigger, now_str, icon_color=prof["icon_color"]), {"tag": "hr"}]
     if kpis:
         elements.append(_stat_strip(kpis))
         elements.append({"tag": "hr"})
@@ -498,12 +635,12 @@ def build_notify_card(
     if link_url.startswith("http"):
         elements.append({"tag": "markdown", "content": f"<font color='red'>[{link_label or '查看详情 →'}]({link_url})</font>", "text_size": "normal"})
     return _card_shell(
-        title,
+        _format_card_title(title, prof),
         f"{origin} · {trigger}",
-        [_tag("通知", "neutral"), _tag(origin, "neutral")],
+        [_tag(prof["tag"], prof["tag_color"]), _tag(origin, "neutral")],
         elements,
-        icon_token="check-circle_outlined",
-        icon_color="grey",
+        icon_token=prof["icon"],
+        icon_color=prof["icon_color"],
     )
 
 
@@ -579,8 +716,14 @@ def main() -> int:
     ap.add_argument("--trigger", default="主动推送", help="触发方式说明（例：每 3 小时自动巡检 / 任务待拍板）")
     ap.add_argument("--test", action="store_true", help="发送纯白极简 Schema 2.0 雷达样卡")
     ap.add_argument("--decision", default="", help="发送待决策卡片 JSON")
+    ap.add_argument("--notify-json", default="", help="发送结构化通知卡片 JSON（含 title/summary/kpis/bullets/kind 等）")
     ap.add_argument("--notify-title", default="", help="发送进度通知标题")
     ap.add_argument("--notify-body", default="", help="发送进度通知正文")
+    ap.add_argument("--kind", default="auto", help="通知类型（auto|radar|decision|video|article|audit|alert|sync|skill|done）")
+    ap.add_argument("--kpis", default="", help="可选 KPI 条，JSON 数组或分号分隔如 '单测通过:37/37:true;耗时:12s'")
+    ap.add_argument("--bullets", default="", help="可选要点列表，JSON 数组或 | 分隔")
+    ap.add_argument("--link-label", default="", help="可选底部链接文案")
+    ap.add_argument("--link-url", default="", help="可选底部链接 URL")
     ap.add_argument("--list-chats", action="store_true", help="列出自建应用机器人所在群聊")
     ap.add_argument("--dry-run", action="store_true", help="仅打印 JSON")
     ap.add_argument("--proxy", default="", help="可选代理")
@@ -606,12 +749,46 @@ def main() -> int:
             origin=d.get("origin") or args.origin,
             trigger=d.get("trigger") or args.trigger,
         )
+    elif args.notify_json:
+        d = json.loads(Path(args.notify_json).read_text(encoding="utf-8-sig"))
+        raw_kpis = [tuple(x) for x in (d.get("kpis") or [])]
+        card = build_notify_card(
+            d["title"],
+            d.get("summary", ""),
+            kpis=raw_kpis or None,
+            bullets=d.get("bullets") or None,
+            link_label=d.get("link_label", ""),
+            link_url=d.get("link_url", ""),
+            origin=d.get("origin") or args.origin,
+            trigger=d.get("trigger") or args.trigger,
+            kind=d.get("kind") or args.kind,
+        )
     elif args.notify_title:
+        parsed_kpis: List[Tuple[str, str, bool]] = []
+        if args.kpis:
+            if args.kpis.lstrip().startswith("["):
+                parsed_kpis = [tuple(x) for x in json.loads(args.kpis)]
+            else:
+                for chunk in args.kpis.split(";"):
+                    parts = [p.strip() for p in chunk.split(":")]
+                    if len(parts) >= 2 and parts[0]:
+                        parsed_kpis.append((parts[0], parts[1], len(parts) >= 3 and parts[2].lower() == "true"))
+        parsed_bullets: List[str] = []
+        if args.bullets:
+            if args.bullets.lstrip().startswith("["):
+                parsed_bullets = [str(x) for x in json.loads(args.bullets)]
+            else:
+                parsed_bullets = [b.strip() for b in args.bullets.split("|") if b.strip()]
         card = build_notify_card(
             args.notify_title,
             args.notify_body or "已完成当前阶段任务。",
+            kpis=parsed_kpis or None,
+            bullets=parsed_bullets or None,
+            link_label=args.link_label,
+            link_url=args.link_url,
             origin=args.origin,
             trigger=args.trigger,
+            kind=args.kind,
         )
     elif args.test:
         events = [
