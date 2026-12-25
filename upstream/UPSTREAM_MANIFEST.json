@@ -1,0 +1,23 @@
+{
+  "policy": "MIT/Apache-2.0 source-level integration; original LICENSE texts preserved verbatim",
+  "sources": [
+    {
+      "slug": "khazix-skills",
+      "repo": "https://github.com/KKKKhazix/khazix-skills",
+      "spdx": "MIT",
+      "commit_sha": "d7d6b2b20e6372e9be012d57897b7113d49b4f96",
+      "license_file": "upstream/aihot/LICENSE",
+      "imported_scope": "aihot/ (anonymous read-only AIHOT API spec)",
+      "modifications": "Paired with scripts/aihot_live_fetch.py to convert AIHOT latest/search JSON directly into bananapai-radar candidate records."
+    },
+    {
+      "slug": "Agent-Reach",
+      "repo": "https://github.com/Panniantong/Agent-Reach",
+      "spdx": "MIT",
+      "commit_sha": "af15a76c4a1debb6246e5d99cef1af0535bd56e3",
+      "license_file": "upstream/agent-reach/LICENSE",
+      "imported_scope": "agent_reach/channels/{base,twitter,reddit,youtube,bilibili,github,v2ex,web}.py",
+      "modifications": "Lightweight read-only channel sources vendored under MIT; bridged optionally by scripts/agent_reach_bridge.py."
+    }
+  ]
+}

@@ -79,6 +79,11 @@ python scripts/watch_radar.py --print-schedule
 python scripts/render_decision_board.py assets/top12.example.json --out ./radar_out/decision_board.html
 ```
 
+## 已合法整合的上游源码（MIT · v8.0.0）
+
+- [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills) `aihot/`（`MIT` · `d7d6b2b20e`）：保留在 `upstream/aihot/`，配合新增 **`scripts/aihot_live_fetch.py`** 匿名只读查询 AIHOT 实时热榜（自动 `gzip` 解压）。
+- [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach)（`MIT` · `af15a76c4a`）：保留 8 个轻量只读渠道源码于 `upstream/agent-reach/channels/`，配合 **`scripts/agent_reach_bridge.py`** 可选启用正文增强（未安装完整 CLI 时优雅回退 RSS）。
+
 ## 安全与协议
 
 - 所有脚本核心功能基于 **Python 3.9+ 标准库（零第三方依赖）**。
