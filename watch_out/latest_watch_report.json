@@ -1,0 +1,11 @@
+{
+  "checked_at": "2026-12-26T06:51:01.669088+00:00",
+  "window_hours": 48,
+  "total_events": 132,
+  "leader_events_total": 4,
+  "new_alerts_count": 0,
+  "pushed_count": 0,
+  "min_heat_general": 72,
+  "min_heat_leader": 62,
+  "new_events": []
+}

@@ -1,0 +1,503 @@
+{
+  "msg_type": "interactive",
+  "card": {
+    "schema": "2.0",
+    "config": {
+      "wide_screen_mode": true,
+      "update_multi": true
+    },
+    "header": {
+      "template": "default",
+      "icon": {
+        "tag": "standard_icon",
+        "token": "bell_outlined",
+        "color": "red"
+      },
+      "title": {
+        "tag": "plain_text",
+        "content": "📡【热点雷达】科技爆款热点简报"
+      },
+      "subtitle": {
+        "tag": "plain_text",
+        "content": "近 48h 权威信源去重 · 按大众传播热度排序"
+      },
+      "text_tag_list": [
+        {
+          "tag": "text_tag",
+          "text": {
+            "tag": "plain_text",
+            "content": "📡 热点雷达"
+          },
+          "color": "red"
+        },
+        {
+          "tag": "text_tag",
+          "text": {
+            "tag": "plain_text",
+            "content": "含大佬 3"
+          },
+          "color": "red"
+        },
+        {
+          "tag": "text_tag",
+          "text": {
+            "tag": "plain_text",
+            "content": "每 3 小时自动巡检"
+          },
+          "color": "neutral"
+        }
+      ]
+    },
+    "body": {
+      "vertical_spacing": "medium",
+      "padding": "12px 16px 16px 16px",
+      "elements": [
+        {
+          "tag": "div",
+          "icon": {
+            "tag": "standard_icon",
+            "token": "info_outlined",
+            "color": "red"
+          },
+          "text": {
+            "tag": "lark_md",
+            "content": "<font color='grey'>来源：</font>**反重力 · bananapai-radar**<font color='grey'>  ｜  每 3 小时自动巡检  ｜  12-26 11:50</font>"
+          }
+        },
+        {
+          "tag": "hr"
+        },
+        {
+          "tag": "column_set",
+          "flex_mode": "trisect",
+          "horizontal_spacing": "small",
+          "columns": [
+            {
+              "tag": "column",
+              "width": "weighted",
+              "weight": 1,
+              "vertical_align": "center",
+              "padding": "6px 8px 6px 8px",
+              "elements": [
+                {
+                  "tag": "markdown",
+                  "content": "**6**",
+                  "text_size": "heading-1",
+                  "text_align": "center"
+                },
+                {
+                  "tag": "markdown",
+                  "content": "<font color='grey'>本次新增</font>",
+                  "text_size": "notation",
+                  "text_align": "center"
+                }
+              ]
+            },
+            {
+              "tag": "column",
+              "width": "weighted",
+              "weight": 1,
+              "vertical_align": "center",
+              "padding": "6px 8px 6px 8px",
+              "elements": [
+                {
+                  "tag": "markdown",
+                  "content": "<font color='red'>**3**</font>",
+                  "text_size": "heading-1",
+                  "text_align": "center"
+                },
+                {
+                  "tag": "markdown",
+                  "content": "<font color='grey'>大佬动态</font>",
+                  "text_size": "notation",
+                  "text_align": "center"
+                }
+              ]
+            },
+            {
+              "tag": "column",
+              "width": "weighted",
+              "weight": 1,
+              "vertical_align": "center",
+              "padding": "6px 8px 6px 8px",
+              "elements": [
+                {
+                  "tag": "markdown",
+                  "content": "**132**",
+                  "text_size": "heading-1",
+                  "text_align": "center"
+                },
+                {
+                  "tag": "markdown",
+                  "content": "<font color='grey'>扫描事件池</font>",
+                  "text_size": "notation",
+                  "text_align": "center"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "hr"
+        },
+        {
+          "tag": "column_set",
+          "flex_mode": "none",
+          "horizontal_spacing": "medium",
+          "columns": [
+            {
+              "tag": "column",
+              "width": "weighted",
+              "weight": 1,
+              "vertical_align": "center",
+              "elements": [
+                {
+                  "tag": "markdown",
+                  "content": "<font color='red'>**67**</font>",
+                  "text_size": "heading-0",
+                  "text_align": "center"
+                },
+                {
+                  "tag": "markdown",
+                  "content": "<font color='red'>首选 #01</font>",
+                  "text_size": "notation",
+                  "text_align": "center"
+                }
+              ]
+            },
+            {
+              "tag": "column",
+              "width": "weighted",
+              "weight": 5,
+              "vertical_align": "center",
+              "elements": [
+                {
+                  "tag": "div",
+                  "icon": {
+                    "tag": "standard_icon",
+                    "token": "user_outlined",
+                    "color": "red"
+                  },
+                  "text": {
+                    "tag": "lark_md",
+                    "content": "<font color='red'><b>大佬动态 · 马斯克</b></font>  ·  <font color='grey'>HN</font>  ·  <font color='grey'>资讯动态</font>"
+                  }
+                },
+                {
+                  "tag": "markdown",
+                  "content": "**The impact of Elon Musk's aid cuts is beginning to emerge**",
+                  "text_size": "heading-3"
+                },
+                {
+                  "tag": "button",
+                  "text": {
+                    "tag": "plain_text",
+                    "content": "打开一手原帖"
+                  },
+                  "type": "default",
+                  "size": "small",
+                  "icon": {
+                    "tag": "standard_icon",
+                    "token": "external-link_outlined",
+                    "color": "default"
+                  },
+                  "url": "https://www.theguardian.com/commentisfree/2026/dec/23/elon-musk-usaid-cuts-deaths-accountable"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "hr"
+        },
+        {
+          "tag": "column_set",
+          "flex_mode": "none",
+          "horizontal_spacing": "medium",
+          "columns": [
+            {
+              "tag": "column",
+              "width": "weighted",
+              "weight": 1,
+              "vertical_align": "center",
+              "elements": [
+                {
+                  "tag": "markdown",
+                  "content": "<font color='red'>**66**</font>",
+                  "text_size": "heading-2",
+                  "text_align": "center"
+                },
+                {
+                  "tag": "markdown",
+                  "content": "<font color='grey'>#02</font>",
+                  "text_size": "notation",
+                  "text_align": "center"
+                }
+              ]
+            },
+            {
+              "tag": "column",
+              "width": "weighted",
+              "weight": 5,
+              "vertical_align": "center",
+              "elements": [
+                {
+                  "tag": "div",
+                  "icon": {
+                    "tag": "standard_icon",
+                    "token": "user_outlined",
+                    "color": "red"
+                  },
+                  "text": {
+                    "tag": "lark_md",
+                    "content": "<font color='red'><b>大佬动态 · 马斯克</b></font>  ·  <font color='grey'>虎嗅</font>  ·  <font color='grey'>资讯动态</font>"
+                  }
+                },
+                {
+                  "tag": "markdown",
+                  "content": "**马斯克要把画面写进盲人大脑，脑机接口非得开颅吗？**  [查看 →](https://www.huxiu.com/article/4917172.html?f=rss)",
+                  "text_size": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "hr"
+        },
+        {
+          "tag": "column_set",
+          "flex_mode": "none",
+          "horizontal_spacing": "medium",
+          "columns": [
+            {
+              "tag": "column",
+              "width": "weighted",
+              "weight": 1,
+              "vertical_align": "center",
+              "elements": [
+                {
+                  "tag": "markdown",
+                  "content": "<font color='red'>**63**</font>",
+                  "text_size": "heading-2",
+                  "text_align": "center"
+                },
+                {
+                  "tag": "markdown",
+                  "content": "<font color='grey'>#03</font>",
+                  "text_size": "notation",
+                  "text_align": "center"
+                }
+              ]
+            },
+            {
+              "tag": "column",
+              "width": "weighted",
+              "weight": 5,
+              "vertical_align": "center",
+              "elements": [
+                {
+                  "tag": "div",
+                  "icon": {
+                    "tag": "standard_icon",
+                    "token": "user_outlined",
+                    "color": "red"
+                  },
+                  "text": {
+                    "tag": "lark_md",
+                    "content": "<font color='red'><b>大佬动态 · 黄仁勋</b></font>  ·  <font color='grey'>The Verge</font>  ·  <font color='grey'>资讯动态</font>"
+                  }
+                },
+                {
+                  "tag": "markdown",
+                  "content": "**Jensen Huang and the dark side of the founder myth**  [查看 →](https://www.theverge.com/ai-artificial-intelligence/1057707/jensen-huang-founder-myth)",
+                  "text_size": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "hr"
+        },
+        {
+          "tag": "column_set",
+          "flex_mode": "none",
+          "horizontal_spacing": "medium",
+          "columns": [
+            {
+              "tag": "column",
+              "width": "weighted",
+              "weight": 1,
+              "vertical_align": "center",
+              "elements": [
+                {
+                  "tag": "markdown",
+                  "content": "**76**",
+                  "text_size": "heading-2",
+                  "text_align": "center"
+                },
+                {
+                  "tag": "markdown",
+                  "content": "<font color='grey'>#04</font>",
+                  "text_size": "notation",
+                  "text_align": "center"
+                }
+              ]
+            },
+            {
+              "tag": "column",
+              "width": "weighted",
+              "weight": 5,
+              "vertical_align": "center",
+              "elements": [
+                {
+                  "tag": "div",
+                  "icon": {
+                    "tag": "standard_icon",
+                    "token": "doc_outlined",
+                    "color": "grey"
+                  },
+                  "text": {
+                    "tag": "lark_md",
+                    "content": "<font color='grey'>IT之家</font>  ·  <font color='grey'>首发/强对比</font>"
+                  }
+                },
+                {
+                  "tag": "markdown",
+                  "content": "**未发布游戏被 Claude AI 约 20 分钟复刻，开发者称“非常沮丧和焦虑”**  [查看 →](https://www.ithome.com/1/047/811.htm)",
+                  "text_size": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "hr"
+        },
+        {
+          "tag": "column_set",
+          "flex_mode": "none",
+          "horizontal_spacing": "medium",
+          "columns": [
+            {
+              "tag": "column",
+              "width": "weighted",
+              "weight": 1,
+              "vertical_align": "center",
+              "elements": [
+                {
+                  "tag": "markdown",
+                  "content": "**73**",
+                  "text_size": "heading-2",
+                  "text_align": "center"
+                },
+                {
+                  "tag": "markdown",
+                  "content": "<font color='grey'>#05</font>",
+                  "text_size": "notation",
+                  "text_align": "center"
+                }
+              ]
+            },
+            {
+              "tag": "column",
+              "width": "weighted",
+              "weight": 5,
+              "vertical_align": "center",
+              "elements": [
+                {
+                  "tag": "div",
+                  "icon": {
+                    "tag": "standard_icon",
+                    "token": "doc_outlined",
+                    "color": "grey"
+                  },
+                  "text": {
+                    "tag": "lark_md",
+                    "content": "<font color='grey'>HN</font>  ·  <font color='grey'>首发/强对比</font>"
+                  }
+                },
+                {
+                  "tag": "markdown",
+                  "content": "**Show HN: \"Full Weights\" DeepSeek v4.1 Flash, 2x M5 Ul…**  [查看 →](https://github.com/cr0sh/leo-public)",
+                  "text_size": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "hr"
+        },
+        {
+          "tag": "column_set",
+          "flex_mode": "none",
+          "horizontal_spacing": "medium",
+          "columns": [
+            {
+              "tag": "column",
+              "width": "weighted",
+              "weight": 1,
+              "vertical_align": "center",
+              "elements": [
+                {
+                  "tag": "markdown",
+                  "content": "**72**",
+                  "text_size": "heading-2",
+                  "text_align": "center"
+                },
+                {
+                  "tag": "markdown",
+                  "content": "<font color='grey'>#06</font>",
+                  "text_size": "notation",
+                  "text_align": "center"
+                }
+              ]
+            },
+            {
+              "tag": "column",
+              "width": "weighted",
+              "weight": 5,
+              "vertical_align": "center",
+              "elements": [
+                {
+                  "tag": "div",
+                  "icon": {
+                    "tag": "standard_icon",
+                    "token": "doc_outlined",
+                    "color": "grey"
+                  },
+                  "text": {
+                    "tag": "lark_md",
+                    "content": "<font color='grey'>虎嗅</font>  ·  <font color='grey'>限免/省钱</font>"
+                  }
+                },
+                {
+                  "tag": "markdown",
+                  "content": "**DeepSeek便宜44倍，却输在三次全对**  [查看 →](https://www.huxiu.com/article/4917169.html?f=rss)",
+                  "text_size": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "hr"
+        },
+        {
+          "tag": "div",
+          "icon": {
+            "tag": "standard_icon",
+            "token": "chat_outlined",
+            "color": "grey"
+          },
+          "text": {
+            "tag": "lark_md",
+            "content": "<font color='grey'>直接回复序号（如「写 #01」或「把 #02 做成图卡」）即可开干。</font>"
+          }
+        }
+      ]
+    }
+  }
+}
