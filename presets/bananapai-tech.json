@@ -1,0 +1,20 @@
+{
+  "preset_id": "bananapai-tech",
+  "label": "AI 与泛科技大众破圈默认预设",
+  "audience": "80% 普通大众（上班族 / 创作者 / 大学生）",
+  "hours_window": 48,
+  "min_x_share": 0.4,
+  "tracks": {
+    "breakout_main": {
+      "min_traffic": 68,
+      "min_persona": 65,
+      "require_3step_insight": true
+    },
+    "flash_deal": {
+      "min_traffic": 70,
+      "min_persona": 0,
+      "max_slots": 3
+    }
+  },
+  "leader_watchlist": "assets/tech_leaders.json"
+}

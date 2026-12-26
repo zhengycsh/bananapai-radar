@@ -1,0 +1,21 @@
+{
+  "preset_id": "general-creator",
+  "label": "通用自媒体选题预设（可替换任意垂类）",
+  "audience": "泛知识 / 效率 / 商业读者",
+  "hours_window": 72,
+  "min_x_share": 0.2,
+  "tracks": {
+    "breakout_main": {
+      "min_traffic": 60,
+      "min_persona": 60,
+      "require_3step_insight": true
+    },
+    "flash_deal": {
+      "min_traffic": 65,
+      "min_persona": 0,
+      "max_slots": 2
+    }
+  },
+  "leader_watchlist": "",
+  "note": "替换 assets/heat_config.json 与 rss_sources.json 即可迁到教育、职场、消费等任意赛道。"
+}
