@@ -61,7 +61,7 @@
           },
           "text": {
             "tag": "lark_md",
-            "content": "<font color='grey'>来源：</font>**反重力 · bananapai-radar**<font color='grey'>  ｜  每 3 小时自动巡检  ｜  12-26 17:51</font>"
+            "content": "<font color='grey'>来源：</font>**反重力 · bananapai-radar**<font color='grey'>  ｜  每 3 小时自动巡检  ｜  12-26 20:50</font>"
           }
         },
         {
@@ -153,7 +153,7 @@
               "elements": [
                 {
                   "tag": "markdown",
-                  "content": "<font color='red'>**94**</font>",
+                  "content": "<font color='red'>**66**</font>",
                   "text_size": "heading-0",
                   "text_align": "center"
                 },
@@ -180,12 +180,12 @@
                   },
                   "text": {
                     "tag": "lark_md",
-                    "content": "<font color='red'><b>大佬动态 · 马斯克</b></font>  ·  <font color='grey'>IT之家</font>  ·  <font color='grey'>限免/省钱</font>"
+                    "content": "<font color='red'><b>大佬动态 · 马斯克</b></font>  ·  <font color='grey'>IT之家</font>  ·  <font color='grey'>资讯动态</font>"
                   }
                 },
                 {
                   "tag": "markdown",
-                  "content": "**22 万块英伟达 GB300 训练 20 天：网友估算 Grok 单次训练成本约 2.44 亿美元，获马斯克认可**",
+                  "content": "**马斯克 X 发文回忆宾大中国室友任宇翔：同车赴斯坦福，退学创业前已想造火箭**",
                   "text_size": "heading-3"
                 },
                 {
@@ -201,7 +201,7 @@
                     "token": "external-link_outlined",
                     "color": "default"
                   },
-                  "url": "https://www.ithome.com/1/047/920.htm"
+                  "url": "https://www.ithome.com/1/047/973.htm"
                 }
               ]
             }
