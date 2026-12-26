@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/readme-cover.svg" alt="bananapai-radar — 泛科技爆款选题雷达" width="100%">
+  <img src="./docs/readme-cover.png" alt="bananapai-radar — 泛科技爆款选题雷达" width="100%">
 </p>
 
 # bananapai-radar

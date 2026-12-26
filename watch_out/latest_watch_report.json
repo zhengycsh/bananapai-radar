@@ -1,11 +1,76 @@
 {
-  "checked_at": "2026-12-26T06:51:01.669088+00:00",
+  "checked_at": "2026-12-26T09:51:27.865367+00:00",
   "window_hours": 48,
-  "total_events": 132,
-  "leader_events_total": 4,
-  "new_alerts_count": 0,
-  "pushed_count": 0,
+  "total_events": 119,
+  "leader_events_total": 5,
+  "new_alerts_count": 1,
+  "pushed_count": 1,
   "min_heat_general": 72,
   "min_heat_leader": 62,
-  "new_events": []
+  "new_events": [
+    {
+      "event_id": "2e9ff9a7bb0c",
+      "title": "22 万块英伟达 GB300 训练 20 天：网友估算 Grok 单次训练成本约 2.44 亿美元，获马斯克认可",
+      "alt_titles": [],
+      "primary_url": "https://www.ithome.com/1/047/920.htm",
+      "all_sources": [
+        {
+          "source": "IT之家（精选快讯）",
+          "track": "domestic_clue_only",
+          "title": "22 万块英伟达 GB300 训练 20 天：网友估算 Grok 单次训练成本约 2.44 亿美元，获马斯克认可",
+          "url": "https://www.ithome.com/1/047/920.htm",
+          "age_hours": 1.2,
+          "points": 0,
+          "comments": 0,
+          "stars": 0
+        }
+      ],
+      "has_overseas_primary": false,
+      "entities": [
+        {
+          "id": "nvidia",
+          "label": "英伟达 / 黄仁勋",
+          "tier": "S"
+        },
+        {
+          "id": "grok",
+          "label": "xAI / Grok / 马斯克",
+          "tier": "S"
+        }
+      ],
+      "leaders": [
+        {
+          "id": "elon_musk",
+          "name_zh": "马斯克",
+          "name_en": "Elon Musk",
+          "org": "Tesla / SpaceX / xAI",
+          "tier": "S",
+          "region": "global"
+        }
+      ],
+      "leader_action": false,
+      "heat": {
+        "hot_score": 94,
+        "ip_pts": 30,
+        "ip_label": "英伟达 / 黄仁勋 (S)",
+        "hook_pts": 25,
+        "hook_tags": [
+          "大佬动态",
+          "限免/省钱"
+        ],
+        "resonance_pts": 7,
+        "access_pts": 18,
+        "leader_bonus": 14,
+        "participant_count": 1,
+        "participants": [
+          "ithome.com"
+        ],
+        "decay_sum": 0.97,
+        "freshest_hours": 1.2,
+        "max_hn_points": 0,
+        "max_hn_comments": 0,
+        "max_gh_stars": 0
+      }
+    }
+  ]
 }
